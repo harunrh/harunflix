@@ -131,8 +131,11 @@
                 @endif
             </div>
 
-            <!-- Series Reviews Tab -->
+            <!-- Series Tab: watchlist, watched seasons and season reviews -->
             <div class="tab-pane fade" id="series" role="tabpanel">
+                @include('profile.partials.series-lists', ['own' => false])
+
+                <h6 class="text-muted mb-3"><i class="fas fa-star me-1"></i>Season Reviews ({{ $seriesReviews->count() }})</h6>
                 @if($seriesReviews->count() > 0)
                     @foreach($seriesReviews as $sr)
                     <div class="card mb-3">

@@ -35,12 +35,7 @@ class ProfileController extends Controller
         $seriesReviews = \App\Models\SeriesReview::where('user_id', $user->user_id)
             ->orderBy('created_at', 'desc')->get();
 
-        // series watchlist, and watched seasons grouped by series
-        $seriesWatchlist = \App\Models\SeriesWatchlist::where('user_id', $user->user_id)
-            ->orderBy('created_at', 'desc')->get();
-        $watchedSeasons = \App\Models\WatchedSeason::where('user_id', $user->user_id)
-            ->orderBy('season_number')->get()
-            ->groupBy('tmdb_series_id');
+        [$seriesWatchlist, $watchedSeasons] = $this->getSeriesLists($user);
 
         // any movie the user has reviewed counts as watched even if they
         // didn't explicitly click "mark as watched", so both lists get merged
@@ -87,6 +82,18 @@ class ProfileController extends Controller
         return view('profile.index', compact(
             'user', 'reviews', 'seriesReviews', 'seriesWatchlist', 'watchedSeasons', 'watchlist', 'watchedMovies', 'allWatched', 'stats'
         ));
+    }
+
+    // a user's series watchlist, and their watched seasons grouped by series
+    private function getSeriesLists($user): array
+    {
+        $seriesWatchlist = \App\Models\SeriesWatchlist::where('user_id', $user->user_id)
+            ->orderBy('created_at', 'desc')->get();
+        $watchedSeasons = \App\Models\WatchedSeason::where('user_id', $user->user_id)
+            ->orderBy('season_number')->get()
+            ->groupBy('tmdb_series_id');
+
+        return [$seriesWatchlist, $watchedSeasons];
     }
 
     // determines the user's favourite genre by fetching each reviewed movie
@@ -139,6 +146,8 @@ class ProfileController extends Controller
         $seriesReviews = \App\Models\SeriesReview::where('user_id', $user->user_id)
             ->orderBy('created_at', 'desc')->get();
 
+        [$seriesWatchlist, $watchedSeasons] = $this->getSeriesLists($user);
+
         $watchedMovieIds   = $watchedMovies->pluck('movie_id')->toArray();
 
         $reviewedAsWatched = $reviews->filter(function ($review) use ($watchedMovieIds) {
@@ -166,6 +175,6 @@ class ProfileController extends Controller
             'favourite_genre'     => $favouriteGenre,
         ];
 
-        return view('users.show', compact('user', 'reviews', 'seriesReviews', 'watchlist', 'allWatched', 'stats'));
+        return view('users.show', compact('user', 'reviews', 'seriesReviews', 'seriesWatchlist', 'watchedSeasons', 'watchlist', 'allWatched', 'stats'));
     }
 }
