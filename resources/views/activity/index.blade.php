@@ -34,7 +34,7 @@
                         </div>
                         <span class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
                             style="width:18px;height:18px;font-size:9px;
-                            background:{{ $item['type'] !== 'reaction' ? '#0d6efd' : ($item['reaction'] === 'like' ? '#198754' : '#dc3545') }}">
+                            background:{{ $item['type'] !== 'reaction' ? 'var(--primary-color)' : ($item['reaction'] === 'like' ? '#198754' : '#dc3545') }}">
                             <i class="fas {{ $item['type'] !== 'reaction' ? 'fa-star' : ($item['reaction'] === 'like' ? 'fa-thumbs-up' : 'fa-thumbs-down') }} text-white"></i>
                         </span>
                     </div>
