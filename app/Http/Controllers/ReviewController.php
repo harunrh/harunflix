@@ -29,7 +29,7 @@ class ReviewController extends Controller
             'poster_path'  => $validated['poster_path'] ?? null,
             'release_year' => $validated['release_year'] ?? null,
             'rating'       => $validated['rating'],
-            'review_text'  => $validated['review_text']
+            'review_text'  => $validated['review_text'] ?? null
         ];
 
         // if the user has already reviewed this movie, update it instead
