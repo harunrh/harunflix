@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
         // render Laravel's paginator with Bootstrap 5 markup to match the site's
         // Bootstrap styling (default is Tailwind markup, which renders unstyled here)
         Paginator::useBootstrapFive();
+
+        // the live site is served over HTTPS only, so generate https:// links
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }
