@@ -22,7 +22,7 @@
                             
                             @if(isset($movie['vote_average']))
                             <div class="movie-rating">
-                                {{ number_format($movie['vote_average'], 1) }}
+                                @tmdbRating($movie)
                             </div>
                             @endif
                             

@@ -24,7 +24,12 @@
 
                 <div class="d-flex align-items-center flex-wrap mb-3">
                     <span class="badge bg-warning text-dark me-2 mb-1">
-                        <i class="fas fa-star"></i> {{ number_format($series['vote_average'] ?? 0, 1) }}/10 TMDB
+                        <i class="fas fa-star"></i>
+                        @if(\App\Support\TmdbRating::hasVotes($series))
+                            {{ number_format($series['vote_average'], 1) }}/10 TMDB
+                        @else
+                            New on TMDB
+                        @endif
                     </span>
 
                     @if($overallCount > 0)

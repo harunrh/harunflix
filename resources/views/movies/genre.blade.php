@@ -43,7 +43,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <small class="text-muted">{{ isset($movie['release_date']) ? substr($movie['release_date'], 0, 4) : 'N/A' }}</small>
                         <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">
-                            <i class="fas fa-star"></i> {{ number_format($movie['vote_average'], 1) }}
+                            <i class="fas fa-star"></i> @tmdbRating($movie)
                         </span>
                     </div>
                 </div>

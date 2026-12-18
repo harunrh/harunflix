@@ -7,6 +7,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\TmdbService;
+use App\Support\TmdbRating;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
@@ -123,7 +124,7 @@ class MovieController extends Controller
                 'poster' => $movie['poster_path']
                     ? 'https://image.tmdb.org/t/p/w92' . $movie['poster_path']
                     : null,
-                'rating' => number_format($movie['vote_average'] ?? 0, 1),
+                'rating' => TmdbRating::format($movie),
                 'url'    => route('movie.show', $movie['id'])
             ];
         }, $movies);

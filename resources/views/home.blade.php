@@ -83,7 +83,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($movie)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>
                             <div class="movie-year">{{ isset($movie['release_date']) ? date('Y', strtotime($movie['release_date'])) : 'N/A' }}</div>
@@ -116,7 +116,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($movie)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>
                             <div class="movie-year">{{ isset($movie['release_date']) ? date('Y', strtotime($movie['release_date'])) : 'N/A' }}</div>
@@ -149,7 +149,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($movie)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>
                             <div class="movie-year">{{ isset($movie['release_date']) ? date('Y', strtotime($movie['release_date'])) : 'N/A' }}</div>

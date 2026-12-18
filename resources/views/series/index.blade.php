@@ -31,7 +31,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $item['poster_path'] }}"
                              alt="{{ $item['name'] ?? 'Series' }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($item['vote_average'] ?? 0, 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($item)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $item['name'] ?? 'Untitled' }}</div>
                             <div class="movie-year">{{ isset($item['first_air_date']) && $item['first_air_date'] ? date('Y', strtotime($item['first_air_date'])) : 'N/A' }}</div>
@@ -62,7 +62,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $item['poster_path'] }}"
                              alt="{{ $item['name'] ?? 'Series' }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($item['vote_average'] ?? 0, 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($item)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $item['name'] ?? 'Untitled' }}</div>
                             <div class="movie-year">{{ isset($item['first_air_date']) && $item['first_air_date'] ? date('Y', strtotime($item['first_air_date'])) : 'N/A' }}</div>
@@ -130,7 +130,7 @@
                         <img src="https://image.tmdb.org/t/p/w500{{ $item['poster_path'] }}"
                              alt="{{ $item['name'] ?? 'Series' }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
-                        <div class="movie-rating">{{ number_format($item['vote_average'] ?? 0, 1) }}</div>
+                        <div class="movie-rating">@tmdbRating($item)</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $item['name'] ?? 'Untitled' }}</div>
                             <div class="movie-year">{{ isset($item['first_air_date']) && $item['first_air_date'] ? date('Y', strtotime($item['first_air_date'])) : 'N/A' }}</div>

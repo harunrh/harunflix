@@ -20,7 +20,12 @@
                 
                 <div class="d-flex align-items-center flex-wrap mb-3">
                     <span class="badge bg-warning text-dark me-2 mb-1">
-                        <i class="fas fa-star"></i> {{ number_format($movie['vote_average'], 1) }}/10 TMDB
+                        <i class="fas fa-star"></i>
+                        @if(\App\Support\TmdbRating::hasVotes($movie))
+                            {{ number_format($movie['vote_average'], 1) }}/10 TMDB
+                        @else
+                            New on TMDB
+                        @endif
                     </span>
                     
                     @if($ourReviewCount > 0)
@@ -230,7 +235,7 @@
                     <li class="list-group-item d-flex justify-content-between">
                         <span>TMDB Rating</span>
                         <span class="d-flex align-items-center">
-                            {{ number_format($movie['vote_average'], 1) }}
+                            @tmdbRating($movie)
                             <i class="fas fa-star text-warning ms-1"></i>
                         </span>
                     </li>

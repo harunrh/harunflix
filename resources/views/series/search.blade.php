@@ -21,7 +21,7 @@
                                  onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
 
                             @if(isset($item['vote_average']))
-                            <div class="movie-rating">{{ number_format($item['vote_average'], 1) }}</div>
+                            <div class="movie-rating">@tmdbRating($item)</div>
                             @endif
 
                             <div class="card-body">

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        // @tmdbRating($movie) prints the TMDB score, or "New" when nobody has voted yet
+        Blade::directive('tmdbRating', fn ($item) => "<?php echo e(\\App\\Support\\TmdbRating::format($item)); ?>");
 
         // registration limit per IP address, to slow down sign-up spam
         RateLimiter::for('register', function (Request $request) {
