@@ -198,3 +198,8 @@ body.light-theme {
   --link-color: #b81d24;
   --link-hover-color: #8f1218;
 }
+
+/* Yellow star icons are hard to see on white; use a darker amber (about 5.4:1) */
+body.light-theme .text-warning {
+  color: #9a5b00 !important;
+}

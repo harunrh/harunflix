@@ -124,3 +124,11 @@ a:hover {
   background-color: var(--primary-color) !important;
   color: #fff;
 }
+
+/* Secondary grey text (years, episode counts, dates). Bootstrap's #6c757d is
+   only about 3.8:1 on the dark cards; this grey is about 6.7:1, and still above
+   4.5:1 where the mobile layout fades it to 90% opacity. Light mode keeps its
+   own grey (theme.css). */
+body:not(.light-theme) .text-muted {
+  color: #9aa0a6 !important;
+}
