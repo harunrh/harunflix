@@ -69,7 +69,7 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="series-tab" data-bs-toggle="tab" data-bs-target="#series" type="button">
-                    <i class="fas fa-tv me-1"></i>Series ({{ $stats['series_review_count'] }})
+                    <i class="fas fa-tv me-1"></i>Series ({{ $stats['series_tab_count'] }})
                 </button>
             </li>
             <li class="nav-item" role="presentation">

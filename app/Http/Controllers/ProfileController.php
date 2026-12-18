@@ -71,6 +71,7 @@ class ProfileController extends Controller
             'review_count'    => $reviews->count(),
             'series_review_count' => $seriesReviews->count(),
             'total_review_count'  => $reviews->count() + $seriesReviews->count(),
+            'series_tab_count'    => $this->seriesTabCount($seriesReviews, $seriesWatchlist, $watchedSeasons),
             'average_rating'  => $averageRating,
             'watchlist_count' => $watchlist->count(),
             'watched_count'   => $allWatched->count(),
@@ -94,6 +95,12 @@ class ProfileController extends Controller
             ->groupBy('tmdb_series_id');
 
         return [$seriesWatchlist, $watchedSeasons];
+    }
+
+    // everything on the Series tab: season reviews, watchlisted series and watched seasons
+    private function seriesTabCount($seriesReviews, $seriesWatchlist, $watchedSeasons): int
+    {
+        return $seriesReviews->count() + $seriesWatchlist->count() + $watchedSeasons->flatten()->count();
     }
 
     // determines the user's favourite genre by fetching each reviewed movie
@@ -169,6 +176,7 @@ class ProfileController extends Controller
             'review_count'        => $reviews->count(),
             'series_review_count' => $seriesReviews->count(),
             'total_review_count'  => $reviews->count() + $seriesReviews->count(),
+            'series_tab_count'    => $this->seriesTabCount($seriesReviews, $seriesWatchlist, $watchedSeasons),
             'average_rating'      => $averageRating,
             'watchlist_count'     => $watchlist->count(),
             'watched_count'       => $allWatched->count(),
