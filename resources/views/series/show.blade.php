@@ -9,7 +9,7 @@
 @endphp
 
 <!-- Series Header -->
-<div class="card mb-4">
+<div class="card mb-4 series-header">
     <div class="card-body p-0">
         <div class="row g-0">
             <div class="col-md-4 col-lg-3 text-center p-3">
@@ -63,7 +63,7 @@
                             <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-star me-1"></i>Review a Season
                             </button>
-                            <ul class="dropdown-menu" style="max-height: 320px; overflow-y: auto;">
+                            <ul class="dropdown-menu season-picker">
                                 @foreach($seasons as $season)
                                 <li>
                                     <a class="dropdown-item d-flex justify-content-between gap-3"
