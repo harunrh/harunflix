@@ -26,6 +26,7 @@ class HomeController extends Controller
         $popularMovies  = $this->tmdb->getPopularMovies(1);
         $trendingMovies = $this->tmdb->getTrendingMovies('week');
         $genres         = $this->tmdb->getGenres();
+        $trendingSeries = $this->tmdb->getTrendingTv('week');
 
         // grab 14 random posters to use as the animated hero banner background
         $heroPosters = $this->tmdb->getRandomPosters(14);
@@ -40,6 +41,7 @@ class HomeController extends Controller
             'topRatedMovies' => $topRatedMovies['results'] ?? [],
             'popularMovies'  => $popularMovies['results'] ?? [],
             'trendingMovies' => $trendingMovies['results'] ?? [],
+            'trendingSeries' => $trendingSeries['results'] ?? [],
             'heroPosters'    => $heroPosters,
             'recentReviews'  => $recentReviews,
             'genres'         => $genres

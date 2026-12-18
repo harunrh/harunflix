@@ -17,7 +17,7 @@
             <div class="row g-3 mb-3">
                 <div class="col-6">
                     <div class="stat-box">
-                        <div class="stat-value">{{ $stats['review_count'] }}</div>
+                        <div class="stat-value">{{ $stats['total_review_count'] }}</div>
                         <div class="stat-label">Reviews</div>
                     </div>
                 </div>

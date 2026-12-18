@@ -68,6 +68,7 @@ class ProfileController extends Controller
         $stats = [
             'review_count'    => $reviews->count(),
             'series_review_count' => $seriesReviews->count(),
+            'total_review_count'  => $reviews->count() + $seriesReviews->count(),
             'average_rating'  => $averageRating,
             'watchlist_count' => $watchlist->count(),
             'watched_count'   => $allWatched->count(),
@@ -110,9 +111,9 @@ class ProfileController extends Controller
 
     public function allUsers()
     {
-        // order members by how many reviews they have written
-        $users = \App\Models\User::withCount('reviews')
-            ->orderBy('reviews_count', 'desc')
+        // order members by how many reviews they have written, movies and series together
+        $users = \App\Models\User::withCount(['reviews', 'seriesReviews'])
+            ->orderByRaw('reviews_count + series_reviews_count DESC')
             ->paginate(20);
 
         return view('users.index', compact('users'));
@@ -151,6 +152,7 @@ class ProfileController extends Controller
         $stats = [
             'review_count'        => $reviews->count(),
             'series_review_count' => $seriesReviews->count(),
+            'total_review_count'  => $reviews->count() + $seriesReviews->count(),
             'average_rating'      => $averageRating,
             'watchlist_count'     => $watchlist->count(),
             'watched_count'       => $allWatched->count(),

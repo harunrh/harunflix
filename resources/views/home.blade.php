@@ -165,6 +165,42 @@
     </div>
 </div>
 
+<!-- Trending Series Section -->
+@if(!empty($trendingSeries))
+<div class="content-row">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4"><i class="fas fa-tv me-2"></i>Trending Series</h2>
+        <a href="{{ route('series.index') }}" class="text-decoration-none small">See all series <i class="fas fa-chevron-right ms-1"></i></a>
+    </div>
+    <div class="position-relative">
+        <button class="card-slider-control-prev" aria-label="Previous">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="card-slider">
+            @foreach($trendingSeries as $show)
+            <div class="movie-card-container">
+                <a href="{{ route('series.show', $show['id']) }}" class="text-decoration-none">
+                    <div class="movie-card">
+                        <img src="https://image.tmdb.org/t/p/w500{{ $show['poster_path'] ?? '' }}"
+                             alt="{{ $show['name'] ?? 'Series' }}"
+                             onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
+                        <div class="movie-rating">@tmdbRating($show)</div>
+                        <div class="card-body">
+                            <div class="movie-title">{{ $show['name'] ?? 'Untitled' }}</div>
+                            <div class="movie-year">{{ !empty($show['first_air_date']) ? substr($show['first_air_date'], 0, 4) : 'N/A' }}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            @endforeach
+        </div>
+        <button class="card-slider-control-next" aria-label="Next">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+@endif
+
 <!-- Recent Activity / Join CTA -->
 <div class="row">
     <div class="col-lg-8 mb-4">

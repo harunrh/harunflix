@@ -21,7 +21,7 @@
                     <div>
                         <h6 class="mb-1">{{ $user->username }}</h6>
                         <small class="text-muted">
-                            <i class="fas fa-star me-1 text-warning"></i>{{ $user->reviews_count }} reviews
+                            <i class="fas fa-star me-1 text-warning"></i>{{ $user->reviews_count + $user->series_reviews_count }} reviews
                         </small>
                     </div>
                 </div>
