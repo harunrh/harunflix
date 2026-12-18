@@ -13,9 +13,20 @@ class TmdbService
 
     public function __construct()
     {
-        $this->apiKey = env('TMDB_API_KEY', '2debada5a395e3de46824940ce1d6213');
-        $this->baseUrl = 'https://api.themoviedb.org/3';
-        $this->imageBaseUrl = 'https://image.tmdb.org/t/p/w500';
+        // read credentials from config (config/services.php) rather than env()
+        // directly, so the app keeps working after `php artisan config:cache`
+        $this->apiKey = config('services.tmdb.api_key');
+        $this->baseUrl = config('services.tmdb.base_url') ?: 'https://api.themoviedb.org/3';
+        $this->imageBaseUrl = config('services.tmdb.image_base_url') ?: 'https://image.tmdb.org/t/p/w500';
+    }
+
+    /**
+     * Build a TMDB HTTP client with a sensible timeout and retry policy so a
+     * slow or flaky TMDB response never hangs or crashes a page.
+     */
+    private function http()
+    {
+        return Http::timeout(5)->retry(2, 200);
     }
 
     /**
@@ -24,7 +35,7 @@ class TmdbService
     public function getPopularMovies($page = 1)
     {
         try {
-            $response = Http::get("{$this->baseUrl}/movie/popular", [
+            $response = $this->http()->get("{$this->baseUrl}/movie/popular", [
                 'api_key' => $this->apiKey,
                 'page' => $page
             ]);
@@ -41,7 +52,7 @@ class TmdbService
     public function getTopRatedMovies($page = 1)
     {
         try {
-            $response = Http::get("{$this->baseUrl}/movie/top_rated", [
+            $response = $this->http()->get("{$this->baseUrl}/movie/top_rated", [
                 'api_key' => $this->apiKey,
                 'page' => $page
             ]);
@@ -58,7 +69,7 @@ class TmdbService
     public function getTrendingMovies($timeWindow = 'week')
     {
         try {
-            $response = Http::get("{$this->baseUrl}/trending/movie/{$timeWindow}", [
+            $response = $this->http()->get("{$this->baseUrl}/trending/movie/{$timeWindow}", [
                 'api_key' => $this->apiKey
             ]);
 
@@ -76,7 +87,7 @@ class TmdbService
         try {
             $cacheKey = 'search_' . md5($query . $page);
             return Cache::remember($cacheKey, 300, function () use ($query, $page) {
-                $response = Http::get("{$this->baseUrl}/search/movie", [
+                $response = $this->http()->get("{$this->baseUrl}/search/movie", [
                     'api_key' => $this->apiKey,
                     'query' => $query,
                     'page' => $page
@@ -94,10 +105,18 @@ class TmdbService
     public function getMovieDetails($movieId)
     {
         try {
-            $response = Http::get("{$this->baseUrl}/movie/{$movieId}", [
+            $response = $this->http()->get("{$this->baseUrl}/movie/{$movieId}", [
                 'api_key' => $this->apiKey,
                 'append_to_response' => 'credits,videos,similar'
             ]);
+
+            // TMDB returns a truthy JSON body ({"success":false,...}) on a 404,
+            // so we must check the HTTP status explicitly - otherwise an invalid
+            // movie id would slip past the null-check in the controller and the
+            // view would blow up on undefined array keys.
+            if (!$response->successful()) {
+                return null;
+            }
 
             return $response->json();
         } catch (\Exception $e) {
@@ -165,10 +184,14 @@ class TmdbService
     public function getGenres()
     {
         return Cache::remember('movie_genres', 86400, function () {
-            $response = Http::get("{$this->baseUrl}/genre/movie/list", [
-                'api_key' => $this->apiKey
-            ]);
-            return $response->json()['genres'] ?? [];
+            try {
+                $response = $this->http()->get("{$this->baseUrl}/genre/movie/list", [
+                    'api_key' => $this->apiKey
+                ]);
+                return $response->json()['genres'] ?? [];
+            } catch (\Exception $e) {
+                return [];
+            }
         });
     }
 
@@ -178,7 +201,7 @@ class TmdbService
     public function getMoviesByGenre($genreId, $page = 1)
     {
         try {
-            $response = Http::get("{$this->baseUrl}/discover/movie", [
+            $response = $this->http()->get("{$this->baseUrl}/discover/movie", [
                 'api_key'      => $this->apiKey,
                 'with_genres'  => $genreId,
                 'sort_by'      => 'popularity.desc',
@@ -193,13 +216,127 @@ class TmdbService
     public function getNowPlayingMovies($page = 1)
     {
         try {
-            $response = Http::get("{$this->baseUrl}/movie/now_playing", [
+            $response = $this->http()->get("{$this->baseUrl}/movie/now_playing", [
                 'api_key' => $this->apiKey,
                 'page'    => $page
             ]);
             return $response->json();
         } catch (\Exception $e) {
             return ['results' => []];
+        }
+    }
+
+    /* -----------------------------------------------------------------------
+     |  TV SERIES endpoints (separate from movies; use /tv/* TMDB endpoints)
+     * ----------------------------------------------------------------------- */
+
+    /**
+     * Get popular TV series
+     */
+    public function getPopularTv($page = 1)
+    {
+        try {
+            $response = $this->http()->get("{$this->baseUrl}/tv/popular", [
+                'api_key' => $this->apiKey,
+                'page'    => $page
+            ]);
+            return $response->json();
+        } catch (\Exception $e) {
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * Get top rated TV series
+     */
+    public function getTopRatedTv($page = 1)
+    {
+        try {
+            $response = $this->http()->get("{$this->baseUrl}/tv/top_rated", [
+                'api_key' => $this->apiKey,
+                'page'    => $page
+            ]);
+            return $response->json();
+        } catch (\Exception $e) {
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * Get trending TV series
+     */
+    public function getTrendingTv($timeWindow = 'week')
+    {
+        try {
+            $response = $this->http()->get("{$this->baseUrl}/trending/tv/{$timeWindow}", [
+                'api_key' => $this->apiKey
+            ]);
+            return $response->json();
+        } catch (\Exception $e) {
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * Search TV series
+     */
+    public function searchTv($query, $page = 1)
+    {
+        try {
+            $cacheKey = 'tv_search_' . md5($query . $page);
+            return Cache::remember($cacheKey, 300, function () use ($query, $page) {
+                $response = $this->http()->get("{$this->baseUrl}/search/tv", [
+                    'api_key' => $this->apiKey,
+                    'query'   => $query,
+                    'page'    => $page
+                ]);
+                return $response->json();
+            });
+        } catch (\Exception $e) {
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * Get TV series details (returns null on a failed/invalid response so
+     * callers can cleanly 404).
+     */
+    public function getTvDetails($seriesId)
+    {
+        try {
+            $response = $this->http()->get("{$this->baseUrl}/tv/{$seriesId}", [
+                'api_key'            => $this->apiKey,
+                'append_to_response' => 'credits,videos,similar'
+            ]);
+
+            if (!$response->successful()) {
+                return null;
+            }
+
+            return $response->json();
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Get details for a single season of a TV series (returns null on a
+     * failed/invalid response so callers can cleanly 404).
+     */
+    public function getTvSeasonDetails($seriesId, $seasonNumber)
+    {
+        try {
+            $response = $this->http()->get("{$this->baseUrl}/tv/{$seriesId}/season/{$seasonNumber}", [
+                'api_key' => $this->apiKey
+            ]);
+
+            if (!$response->successful()) {
+                return null;
+            }
+
+            return $response->json();
+        } catch (\Exception $e) {
+            return null;
         }
     }
 }
