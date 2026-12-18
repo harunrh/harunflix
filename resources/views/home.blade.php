@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'HarunFlix - Discover & Share Movie Reviews')
+@section('title', 'HarunFlix - Discover & Share Movie and TV Reviews')
 
 @section('content')
 <!-- Hero Section with Scrolling Movie Banner -->
@@ -39,7 +39,7 @@
     
     <div class="container position-relative">
         <div class="hero-content text-center">
-            <h1 class="mb-3">Discover & Share Movie Reviews</h1>
+            <h1 class="mb-3">Discover & Share Movie and TV Reviews</h1>
             <div class="row justify-content-center">
                 <div class="col-md-8">
                     <form action="{{ route('movie.search') }}" method="GET">
