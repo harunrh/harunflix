@@ -230,20 +230,59 @@ class TmdbService
      |  TV SERIES endpoints (separate from movies; use /tv/* TMDB endpoints)
      * ----------------------------------------------------------------------- */
 
+    // TMDB TV genre ids left out of Popular and Trending: News, Soap and Talk.
+    // Daily talk shows and news programmes crowd out actual series otherwise.
+    private const EXCLUDED_TV_GENRES = [10763, 10766, 10767];
+
     /**
-     * Get popular TV series
+     * Fetch a TV list endpoint, drop the excluded genres, and keep reading
+     * further pages (up to $maxPages) until there are $wanted results.
      */
-    public function getPopularTv($page = 1)
+    private function getFilteredTvList(string $endpoint, int $wanted = 20, int $maxPages = 3): array
     {
-        try {
-            $response = $this->http()->get("{$this->baseUrl}/tv/popular", [
-                'api_key' => $this->apiKey,
-                'page'    => $page
-            ]);
-            return $response->json();
-        } catch (\Exception $e) {
-            return ['results' => []];
+        $results = [];
+
+        for ($page = 1; $page <= $maxPages && count($results) < $wanted; $page++) {
+            try {
+                $response = $this->http()->get("{$this->baseUrl}/{$endpoint}", [
+                    'api_key' => $this->apiKey,
+                    'page'    => $page
+                ]);
+            } catch (\Exception $e) {
+                break;
+            }
+
+            foreach ($response->json('results') ?? [] as $show) {
+                if (!array_intersect($show['genre_ids'] ?? [], self::EXCLUDED_TV_GENRES)) {
+                    $results[$show['id']] = $show;
+                }
+            }
         }
+
+        return ['results' => array_slice(array_values($results), 0, $wanted)];
+    }
+
+    /**
+     * Get popular TV series (without talk shows, news and soaps)
+     */
+    public function getPopularTv()
+    {
+        return $this->cachedTvList('tv_popular_filtered', 'tv/popular');
+    }
+
+    /** Cache a filtered list for an hour, but never cache an empty (failed) one. */
+    private function cachedTvList(string $key, string $endpoint): array
+    {
+        if ($cached = Cache::get($key)) {
+            return $cached;
+        }
+
+        $list = $this->getFilteredTvList($endpoint);
+        if (!empty($list['results'])) {
+            Cache::put($key, $list, 3600);
+        }
+
+        return $list;
     }
 
     /**
@@ -263,18 +302,11 @@ class TmdbService
     }
 
     /**
-     * Get trending TV series
+     * Get trending TV series (without talk shows, news and soaps)
      */
     public function getTrendingTv($timeWindow = 'week')
     {
-        try {
-            $response = $this->http()->get("{$this->baseUrl}/trending/tv/{$timeWindow}", [
-                'api_key' => $this->apiKey
-            ]);
-            return $response->json();
-        } catch (\Exception $e) {
-            return ['results' => []];
-        }
+        return $this->cachedTvList("tv_trending_filtered_{$timeWindow}", "trending/tv/{$timeWindow}");
     }
 
     /**

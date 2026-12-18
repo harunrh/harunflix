@@ -24,7 +24,7 @@ class SeriesController extends Controller
     public function index()
     {
         $trending = $this->tmdb->getTrendingTv('week');
-        $popular  = $this->tmdb->getPopularTv(1);
+        $popular  = $this->tmdb->getPopularTv();
         $topRated = $this->tmdb->getTopRatedTv(1);
 
         // top rated overall-series reviews on HarunFlix (season 0 only)
