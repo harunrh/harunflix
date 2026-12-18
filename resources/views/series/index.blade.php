@@ -99,10 +99,10 @@
                             <i class="fas fa-tv fa-3x text-muted"></i>
                         </div>
                         @endif
-                        <div class="movie-rating">{{ number_format($item->avg_rating, 1) }}</div>
+                        <div class="movie-rating">{{ number_format($item->score, 1) }}</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $item->series_name }}</div>
-                            <div class="movie-year">{{ $item->review_count }} reviews</div>
+                            <div class="movie-year">{{ $item->review_count }} review{{ $item->review_count == 1 ? "" : "s" }}</div>
                         </div>
                     </div>
                 </a>

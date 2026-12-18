@@ -27,15 +27,8 @@ class SeriesController extends Controller
         $popular  = $this->tmdb->getPopularTv();
         $topRated = $this->tmdb->getTopRatedTv(1);
 
-        // top rated overall-series reviews on HarunFlix (season 0 only)
-        $topRatedOnHarunflix = SeriesReview::select('tmdb_series_id', 'series_name', 'poster_path')
-            ->selectRaw('AVG(rating) as avg_rating, COUNT(*) as review_count')
-            ->where('season_number', 0)
-            ->groupBy('tmdb_series_id', 'series_name', 'poster_path')
-            ->having('review_count', '>=', 1)
-            ->orderByDesc('avg_rating')
-            ->limit(15)
-            ->get();
+        // top rated series on HarunFlix, scored as the average of their season ratings
+        $topRatedOnHarunflix = SeriesReview::seriesScores()->take(15);
 
         return view('series.index', [
             'trending'            => $trending['results'] ?? [],
@@ -70,12 +63,16 @@ class SeriesController extends Controller
             abort(404, 'Series not found');
         }
 
-        // how many HarunFlix reviews exist per season (keyed by season_number)
+        // HarunFlix average and review count for each season (keyed by season_number)
         $seasonStats = SeriesReview::where('tmdb_series_id', $id)
             ->selectRaw('season_number, COUNT(*) as cnt, AVG(rating) as avg_rating')
             ->groupBy('season_number')
             ->get()
             ->keyBy('season_number');
+
+        // the series' HarunFlix score is the average of its season averages
+        $seriesScore  = $seasonStats->isNotEmpty() ? $seasonStats->avg('avg_rating') : null;
+        $reviewCount  = $seasonStats->sum('cnt');
 
         // latest season reviews for this series, across all seasons
         $reviews = SeriesReview::where('tmdb_series_id', $id)
@@ -93,6 +90,8 @@ class SeriesController extends Controller
             'series'         => $series,
             'seasons'        => $series['seasons'] ?? [],
             'reviews'        => $reviews,
+            'seriesScore'    => $seriesScore,
+            'reviewCount'    => $reviewCount,
             'seasonStats'    => $seasonStats,
             'userSeasons'    => $userSeasons,
         ]);

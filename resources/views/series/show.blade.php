@@ -32,6 +32,12 @@
                         @endif
                     </span>
 
+                    @if($seriesScore !== null)
+                    <span class="badge bg-primary me-2 mb-1" title="Average of the HarunFlix season ratings">
+                        <i class="fas fa-star"></i> {{ number_format($seriesScore, 1) }}/10 HarunFlix ({{ $reviewCount }} season review{{ $reviewCount == 1 ? '' : 's' }})
+                    </span>
+                    @endif
+
                     <span class="text-light me-3 mb-1">{{ $series['first_air_date'] ?? 'N/A' }}</span>
 
                     @if(isset($series['number_of_seasons']))
@@ -166,6 +172,11 @@
                                 @endif
                             </small>
                         </div>
+                        @if(isset($seasonStats[$sn]))
+                        <span class="badge bg-primary flex-shrink-0" title="HarunFlix average for this season">
+                            <i class="fas fa-star"></i> {{ number_format($seasonStats[$sn]->avg_rating, 1) }}
+                        </span>
+                        @endif
                         <i class="fas fa-chevron-right text-muted"></i>
                     </a>
                 @empty
