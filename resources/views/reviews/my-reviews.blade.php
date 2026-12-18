@@ -79,6 +79,10 @@
                                 <small class="text-muted">
                                     Reviewed on {{ $review->created_at->format('M d, Y') }}
                                 </small>
+                                <div class="d-flex gap-2">
+                                <a href="{{ route('movie.show', $review->movie_id) }}?review=1" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
                                 <form action="{{ route('review.destroy', $review->review_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this review?');">
                                     @csrf
                                     @method('DELETE')
@@ -86,6 +90,7 @@
                                         <i class="fas fa-trash me-1"></i>Delete
                                     </button>
                                 </form>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -146,6 +151,10 @@
                                 <small class="text-muted">
                                     Reviewed on {{ $sr->created_at->format('M d, Y') }}
                                 </small>
+                                <div class="d-flex gap-2">
+                                <a href="{{ $sr->url }}?review=1" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
                                 <form action="{{ route('series-review.destroy', $sr->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this review?');">
                                     @csrf
                                     @method('DELETE')
@@ -153,6 +162,7 @@
                                         <i class="fas fa-trash me-1"></i>Delete
                                     </button>
                                 </form>
+                                </div>
                             </div>
                         </div>
                     </div>

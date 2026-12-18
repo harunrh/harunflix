@@ -415,6 +415,70 @@
         // Async review submission
         const reviewForm = document.getElementById('reviewForm');
         if (reviewForm) {
+            // My Reviews links here with ?review=1 to open the (prefilled) review form
+            const pageUrl = new URL(window.location.href);
+            if (pageUrl.searchParams.get('review') === '1') {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('reviewModal')).show();
+                // drop the flag so a reload or "back" doesn't reopen the form
+                pageUrl.searchParams.delete('review');
+                history.replaceState(null, '', pageUrl.pathname + pageUrl.search + pageUrl.hash);
+            }
+            reviewForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submitBtn = document.getElementById('reviewSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                const res = await fetch('{{ route("review.store") }}', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: new FormData(reviewForm)
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+
+                    const noReviewsMsg = document.getElementById('noReviewsMsg');
+                    if (noReviewsMsg) noReviewsMsg.remove();
+
+                    const newReview = `
+                        <div class="list-group-item p-3" id="review-${data.review.review_id}">
+                            <div class="d-flex">
+                                <div class="letter-avatar me-3" style="width: 50px; height: 50px; font-size: 20px;">
+                                    {{ auth()->check() ? strtoupper(substr(auth()->user()->username, 0, 1)) : '' }}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between mb-2 flex-wrap">
+                                        <div>
+                                            <strong>{{ auth()->check() ? auth()->user()->username : '' }}</strong>
+                                            <span class="badge bg-primary ms-2">${parseFloat(data.review.rating).toFixed(1)}/10</span>
+                                            <span class="badge bg-success ms-1">Your Review</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <small class="text-muted">Just now</small>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 text-light">${data.review.review_text ? escapeHtml(data.review.review_text) : 'No written review'}</p>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    let reviewsList = document.getElementById('reviewsList');
+                    if (!reviewsList) {
+                        document.getElementById('reviewsContainer').innerHTML = '<div class="list-group list-group-flush" id="reviewsList"></div>';
+                        reviewsList = document.getElementById('reviewsList');
+                    }
+                    // editing replaces the user's existing review in the list; a new one goes on top
+                    const existing = document.getElementById(`review-${data.review.review_id}`);
+                    if (existing) {
+                        existing.outerHTML = newReview;
+                    } else {
+                        reviewsList.insertAdjacentHTML('afterbegin', newReview);
+                    }
+
                     const countEl = document.getElementById('harunflixReviewCount');
                     const ratingEl = document.getElementById('harunflixRatingValue');
                     const ratingRow = document.getElementById('harunflixRatingRow');
