@@ -295,7 +295,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">Submit Review</button>
+                    <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">{{ $userReview ? 'Update Review' : 'Submit Review' }}</button>
                 </div>
             </form>
         </div>
@@ -426,6 +426,7 @@
             reviewForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const submitBtn = document.getElementById('reviewSubmitBtn');
+                const submitLabel = submitBtn.textContent;
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Submitting...';
 
@@ -503,7 +504,7 @@
                 } else {
                     showToast(data.message || 'Something went wrong', 'error');
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'Submit Review';
+                    submitBtn.textContent = submitLabel;
                 }
             });
         }
