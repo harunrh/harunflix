@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', ($genreView ? $selectedGenreName . ' Movies' : 'Browse Movies') . ' - HarunFlix')
+
 @section('content')
 
 <!-- Page Header with Genre Dropdown -->
@@ -32,7 +34,7 @@
                          alt="{{ $movie['title'] }}"
                          class="card-img-top"
                          style="width: 100%; aspect-ratio: 2/3; object-fit: cover;"
-                         onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                         onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                     @else
                     <div class="bg-secondary d-flex align-items-center justify-content-center" style="aspect-ratio: 2/3;">
                         <i class="fas fa-film fa-2x text-muted"></i>
@@ -88,7 +90,7 @@
                         <div class="movie-card">
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}"
                                  alt="{{ $movie['title'] }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
                             <div class="card-body">
                                 <div class="movie-title">{{ $movie['title'] }}</div>
@@ -124,7 +126,7 @@
                             @if($movie->poster_path)
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie->poster_path }}"
                                  alt="{{ $movie->movie_title }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             @else
                             <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 270px;">
                                 <i class="fas fa-film fa-3x text-muted"></i>
@@ -165,7 +167,7 @@
                             @if($movie->poster_path)
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie->poster_path }}"
                                  alt="{{ $movie->movie_title }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             @else
                             <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 270px;">
                                 <i class="fas fa-film fa-3x text-muted"></i>
@@ -206,7 +208,7 @@
                             @if($movie->poster_path)
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie->poster_path }}"
                                  alt="{{ $movie->movie_title }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             @else
                             <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 270px;">
                                 <i class="fas fa-film fa-3x text-muted"></i>
@@ -246,7 +248,7 @@
                         <div class="movie-card">
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}"
                                  alt="{{ $movie['title'] }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
                             <div class="card-body">
                                 <div class="movie-title">{{ $movie['title'] }}</div>

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', $genreName . ' Movies - HarunFlix')
+
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0"><i class="fas fa-tag me-2"></i>{{ $genreName }} Movies</h2>
@@ -30,7 +32,7 @@
                      alt="{{ $movie['title'] }}"
                      class="card-img-top"
                      style="width: 100%; aspect-ratio: 2/3; object-fit: cover;"
-                     onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                     onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                 @else
                 <div class="bg-secondary d-flex align-items-center justify-content-center" style="aspect-ratio: 2/3;">
                     <i class="fas fa-film fa-2x text-muted"></i>
