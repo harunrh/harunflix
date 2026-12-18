@@ -58,6 +58,12 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        // honeypot: the hidden "website" field is only ever filled in by bots.
+        // pretend it worked so the bot moves on, but create nothing
+        if (filled($request->input('website'))) {
+            return redirect('/');
+        }
+
         // validate uniqueness of username and email before creating the account
         $request->validate([
             // restrict usernames to letters, numbers and underscores so they are

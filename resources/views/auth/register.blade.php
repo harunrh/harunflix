@@ -25,6 +25,11 @@
 
                 <form action="/register" method="POST">
                     @csrf
+                    <!-- honeypot: hidden from people, but spam bots fill in every field -->
+                    <div style="position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;" aria-hidden="true">
+                        <label for="website">Leave this field empty</label>
+                        <input type="text" name="website" id="website" value="" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Username</label>
                         <input type="text" name="username" class="form-control" value="{{ old('username') }}" required>
