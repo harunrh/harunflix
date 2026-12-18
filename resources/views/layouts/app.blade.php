@@ -18,16 +18,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
     <!-- HarunFlix CSS - IN ORDER -->
-    <link href="{{ asset('css/variables.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/base.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/navbar.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/cards.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/buttons-forms.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/movies.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/hero.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/reviews-profile.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/responsive.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/variables.css') }}?v={{ filemtime(public_path('css/variables.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/base.css') }}?v={{ filemtime(public_path('css/base.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/navbar.css') }}?v={{ filemtime(public_path('css/navbar.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/cards.css') }}?v={{ filemtime(public_path('css/cards.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/buttons-forms.css') }}?v={{ filemtime(public_path('css/buttons-forms.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/movies.css') }}?v={{ filemtime(public_path('css/movies.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/hero.css') }}?v={{ filemtime(public_path('css/hero.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/reviews-profile.css') }}?v={{ filemtime(public_path('css/reviews-profile.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/responsive.css') }}?v={{ filemtime(public_path('css/responsive.css')) }}" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">

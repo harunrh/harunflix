@@ -152,6 +152,7 @@
 
 .live-search-item {
     display: flex;
+    text-align: left;
     align-items: center;
     padding: 10px 15px;
     text-decoration: none;
