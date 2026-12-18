@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HarunFlix - Movie Reviews</title>
-    
+    <title>@yield('title', 'HarunFlix - Movie Reviews')</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
@@ -39,6 +42,11 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('movies.index') }}">
                         <i class="fas fa-film me-1"></i>Movies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('series.index') }}">
+                        <i class="fas fa-tv me-1"></i>Series
                     </a>
                 </li>
                 <li class="nav-item">
@@ -111,6 +119,10 @@
         <a href="{{ route('movies.index') }}" class="{{ request()->routeIs('movies.index') ? 'active' : '' }}">
             <i class="fas fa-film"></i>
             <span>Movies</span>
+        </a>
+        <a href="{{ route('series.index') }}" class="{{ request()->routeIs('series.*') ? 'active' : '' }}">
+            <i class="fas fa-tv"></i>
+            <span>Series</span>
         </a>
         <a href="{{ route('activity') }}" class="{{ request()->routeIs('activity') ? 'active' : '' }}">
             <i class="fas fa-history"></i>

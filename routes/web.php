@@ -9,6 +9,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\SeriesController;
+use App\Http\Controllers\SeriesReviewController;
 
 // Auth routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -28,6 +30,13 @@ Route::get('/users/{username}', [ProfileController::class, 'show'])->name('users
 Route::get('/genre/{id}', [MovieController::class, 'byGenre'])->name('movie.genre');
 Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
 
+// Series (TV) routes - separate from movies. /search must come before /{id}.
+Route::get('/series', [SeriesController::class, 'index'])->name('series.index');
+Route::get('/series/search', [SeriesController::class, 'search'])->name('series.search');
+Route::get('/series/{id}', [SeriesController::class, 'show'])->whereNumber('id')->name('series.show');
+Route::get('/series/{id}/season/{season_number}', [SeriesController::class, 'season'])
+    ->whereNumber('id')->whereNumber('season_number')->name('series.season');
+
 // Protected routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
@@ -40,4 +49,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/watched/remove/{movieId}', [WatchlistController::class, 'removeFromWatched'])->name('watched.remove');
     Route::post('/review/{id}/react', [ReviewLikeController::class, 'react'])->name('review.react');
     Route::get('/review/{id}/reactions', [ReviewLikeController::class, 'reactions'])->name('review.reactions');
+
+    // Series review create/update/delete
+    Route::post('/series-review', [SeriesReviewController::class, 'store'])->name('series-review.store');
+    Route::delete('/series-review/{id}', [SeriesReviewController::class, 'destroy'])->name('series-review.destroy');
 });

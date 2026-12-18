@@ -1,5 +1,10 @@
 <?php
 
+// responsible for user profile pages. handles the logged in user's own profile,
+// public profiles for any member, and the members directory. builds profile stats
+// including average rating, total watch time, and favourite genre by querying
+// the database and cross-referencing genre data from the TMDB API.
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -22,19 +27,16 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        $reviews = Review::where('user_id', $user->user_id)
-                        ->orderBy('created_at', 'desc')
-                        ->get();
+        $reviews       = Review::where('user_id', $user->user_id)->orderBy('created_at', 'desc')->get();
+        $watchlist     = Watchlist::where('user_id', $user->user_id)->orderBy('created_at', 'desc')->get();
+        $watchedMovies = WatchedMovie::where('user_id', $user->user_id)->orderBy('created_at', 'desc')->get();
 
-        $watchlist = Watchlist::where('user_id', $user->user_id)
-                             ->orderBy('created_at', 'desc')
-                             ->get();
+        // TV series/season reviews (separate table from movie reviews)
+        $seriesReviews = \App\Models\SeriesReview::where('user_id', $user->user_id)
+            ->orderBy('created_at', 'desc')->get();
 
-        $watchedMovies = WatchedMovie::where('user_id', $user->user_id)
-                                    ->orderBy('created_at', 'desc')
-                                    ->get();
-
-        // Merge reviewed movies into watched list so all rated films appear there
+        // any movie the user has reviewed counts as watched even if they
+        // didn't explicitly click "mark as watched", so both lists get merged
         $watchedMovieIds = $watchedMovies->pluck('movie_id')->toArray();
 
         $reviewedAsWatched = $reviews->filter(function ($review) use ($watchedMovieIds) {
@@ -54,34 +56,33 @@ class ProfileController extends Controller
             ->sortByDesc('created_at')
             ->values();
 
-        // Stats
-        $averageRating = $reviews->count() > 0
-            ? round($reviews->avg('rating'), 1)
-            : null;
+        $averageRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : null;
 
+        // sum up runtime of all watched movies to show total hours watched
         $totalWatchTime = $watchedMovies->sum('runtime');
-        $totalHours = floor($totalWatchTime / 60);
-        $totalMinutes = $totalWatchTime % 60;
-
-        $totalWatched = $allWatched->count();
+        $totalHours     = floor($totalWatchTime / 60);
+        $totalMinutes   = $totalWatchTime % 60;
 
         $favouriteGenre = $this->getFavouriteGenre($reviews);
 
         $stats = [
-            'review_count'   => $reviews->count(),
-            'average_rating' => $averageRating,
-            'watchlist_count'=> $watchlist->count(),
-            'watched_count'  => $totalWatched,
-            'total_hours'    => $totalHours,
-            'total_minutes'  => $totalMinutes,
-            'favourite_genre'=> $favouriteGenre,
+            'review_count'    => $reviews->count(),
+            'series_review_count' => $seriesReviews->count(),
+            'average_rating'  => $averageRating,
+            'watchlist_count' => $watchlist->count(),
+            'watched_count'   => $allWatched->count(),
+            'total_hours'     => $totalHours,
+            'total_minutes'   => $totalMinutes,
+            'favourite_genre' => $favouriteGenre,
         ];
 
         return view('profile.index', compact(
-            'user', 'reviews', 'watchlist', 'watchedMovies', 'allWatched', 'stats'
+            'user', 'reviews', 'seriesReviews', 'watchlist', 'watchedMovies', 'allWatched', 'stats'
         ));
     }
 
+    // determines the user's favourite genre by fetching each reviewed movie
+    // from TMDB and counting which genre appears most across all their reviews
     private function getFavouriteGenre($reviews)
     {
         if ($reviews->count() === 0) return null;
@@ -109,6 +110,7 @@ class ProfileController extends Controller
 
     public function allUsers()
     {
+        // order members by how many reviews they have written
         $users = \App\Models\User::withCount('reviews')
             ->orderBy('reviews_count', 'desc')
             ->paginate(20);
@@ -118,17 +120,18 @@ class ProfileController extends Controller
 
     public function show($username)
     {
+        // public profile page - works the same as index() but for any user
         $user = \App\Models\User::where('username', $username)->firstOrFail();
 
-        $reviews = Review::where('user_id', $user->user_id)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $watchlist = Watchlist::where('user_id', $user->user_id)->get();
-
+        $reviews       = Review::where('user_id', $user->user_id)->orderBy('created_at', 'desc')->get();
+        $watchlist     = Watchlist::where('user_id', $user->user_id)->get();
         $watchedMovies = WatchedMovie::where('user_id', $user->user_id)->get();
 
-        $watchedMovieIds = $watchedMovies->pluck('movie_id')->toArray();
+        // TV series/season reviews (separate table from movie reviews)
+        $seriesReviews = \App\Models\SeriesReview::where('user_id', $user->user_id)
+            ->orderBy('created_at', 'desc')->get();
+
+        $watchedMovieIds   = $watchedMovies->pluck('movie_id')->toArray();
 
         $reviewedAsWatched = $reviews->filter(function ($review) use ($watchedMovieIds) {
             return !in_array($review->movie_id, $watchedMovieIds);
@@ -141,22 +144,19 @@ class ProfileController extends Controller
             ];
         });
 
-        $allWatched = collect($watchedMovies->all())
-            ->concat($reviewedAsWatched)
-            ->sortByDesc('created_at')
-            ->values();
-
-        $averageRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : null;
+        $allWatched     = collect($watchedMovies->all())->concat($reviewedAsWatched)->sortByDesc('created_at')->values();
+        $averageRating  = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : null;
         $favouriteGenre = $this->getFavouriteGenre($reviews);
 
         $stats = [
-            'review_count'    => $reviews->count(),
-            'average_rating'  => $averageRating,
-            'watchlist_count' => $watchlist->count(),
-            'watched_count'   => $allWatched->count(),
-            'favourite_genre' => $favouriteGenre,
+            'review_count'        => $reviews->count(),
+            'series_review_count' => $seriesReviews->count(),
+            'average_rating'      => $averageRating,
+            'watchlist_count'     => $watchlist->count(),
+            'watched_count'       => $allWatched->count(),
+            'favourite_genre'     => $favouriteGenre,
         ];
 
-        return view('users.show', compact('user', 'reviews', 'watchlist', 'allWatched', 'stats'));
+        return view('users.show', compact('user', 'reviews', 'seriesReviews', 'watchlist', 'allWatched', 'stats'));
     }
 }

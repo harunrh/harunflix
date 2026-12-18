@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', $user->username . ' - HarunFlix')
+
 @section('content')
 <div class="row">
     <!-- Left Column - User Info & Stats -->
@@ -63,6 +65,11 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
+                <button class="nav-link" id="series-tab" data-bs-toggle="tab" data-bs-target="#series" type="button">
+                    <i class="fas fa-tv me-1"></i>Series ({{ $stats['series_review_count'] }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
                 <button class="nav-link" id="watchlist-tab" data-bs-toggle="tab" data-bs-target="#watchlist" type="button">
                     <i class="fas fa-bookmark me-1"></i>Watchlist ({{ $stats['watchlist_count'] }})
                 </button>
@@ -119,6 +126,59 @@
                         <div class="card-body text-center py-5">
                             <i class="fas fa-star fa-3x text-muted mb-3"></i>
                             <p class="text-muted">No reviews yet.</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Series Reviews Tab -->
+            <div class="tab-pane fade" id="series" role="tabpanel">
+                @if($seriesReviews->count() > 0)
+                    @foreach($seriesReviews as $sr)
+                    @php
+                        $srUrl = $sr->season_number == 0
+                            ? route('series.show', $sr->tmdb_series_id)
+                            : route('series.season', ['id' => $sr->tmdb_series_id, 'season_number' => $sr->season_number]);
+                    @endphp
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex gap-3">
+                                @if($sr->poster_path)
+                                <img src="https://image.tmdb.org/t/p/w92{{ $sr->poster_path }}"
+                                     alt="{{ $sr->series_name }}"
+                                     class="rounded flex-shrink-0"
+                                     style="width: 60px; height: 90px; object-fit: cover;"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
+                                @else
+                                <div class="bg-secondary rounded d-flex align-items-center justify-content-center flex-shrink-0"
+                                     style="width: 60px; height: 90px;">
+                                    <i class="fas fa-tv text-muted"></i>
+                                </div>
+                                @endif
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <a href="{{ $srUrl }}" class="text-decoration-none">{{ $sr->series_name }}</a>
+                                            </h6>
+                                            <span class="badge {{ $sr->season_number == 0 ? 'bg-info' : 'bg-secondary' }}">
+                                                {{ $sr->season_number == 0 ? 'Overall Series' : ($sr->season_name ?: 'Season ' . $sr->season_number) }}
+                                            </span>
+                                        </div>
+                                        <span class="badge bg-primary">{{ number_format($sr->rating, 1) }}/10</span>
+                                    </div>
+                                    <p class="mt-2 mb-1 small">{{ $sr->review_text ?: 'No written review' }}</p>
+                                    <small class="text-muted">{{ $sr->created_at->format('M d, Y') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                @else
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="fas fa-tv fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No series reviews yet.</p>
                         </div>
                     </div>
                 @endif
