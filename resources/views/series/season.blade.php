@@ -54,6 +54,20 @@
                         <button class="btn {{ $userReview ? 'btn-outline-primary' : 'btn-primary' }}" data-bs-toggle="modal" data-bs-target="#seasonReviewModal">
                             <i class="fas fa-star me-1"></i>{{ $userReview ? 'Edit Your Season Review' : 'Review This Season' }}
                         </button>
+                        <form action="{{ $seasonWatched
+                                ? route('series.season.unwatched', ['id' => $series['id'], 'season_number' => $seasonNumber])
+                                : route('series.season.watched', ['id' => $series['id'], 'season_number' => $seasonNumber]) }}" method="POST">
+                            @csrf
+                            @if($seasonWatched)
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-success"><i class="fas fa-check me-1"></i>Watched</button>
+                            @else
+                                <input type="hidden" name="series_name" value="{{ $series['name'] }}">
+                                <input type="hidden" name="poster_path" value="{{ $season['poster_path'] ?? $series['poster_path'] ?? '' }}">
+                                <input type="hidden" name="season_name" value="{{ $season['name'] }}">
+                                <button type="submit" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i>Mark as Watched</button>
+                            @endif
+                        </form>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt me-1"></i>Login to Review

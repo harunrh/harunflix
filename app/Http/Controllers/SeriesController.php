@@ -9,6 +9,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\SeriesReview;
+use App\Models\SeriesWatchlist;
+use App\Models\WatchedSeason;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 
@@ -86,6 +88,17 @@ class SeriesController extends Controller
             ? SeriesReview::where('tmdb_series_id', $id)->where('user_id', auth()->id())->pluck('season_number')->all()
             : [];
 
+        // the user's watchlist state and the seasons they have watched
+        $inWatchlist    = false;
+        $watchedSeasons = [];
+        if (auth()->check()) {
+            $inWatchlist = SeriesWatchlist::where('user_id', auth()->id())->where('tmdb_series_id', $id)->exists();
+            $watchedSeasons = WatchedSeason::where('user_id', auth()->id())
+                ->where('tmdb_series_id', $id)
+                ->pluck('season_number')
+                ->all();
+        }
+
         return view('series.show', [
             'series'         => $series,
             'seasons'        => $series['seasons'] ?? [],
@@ -94,6 +107,8 @@ class SeriesController extends Controller
             'reviewCount'    => $reviewCount,
             'seasonStats'    => $seasonStats,
             'userSeasons'    => $userSeasons,
+            'inWatchlist'    => $inWatchlist,
+            'watchedSeasons' => $watchedSeasons,
         ]);
     }
 
@@ -126,6 +141,11 @@ class SeriesController extends Controller
                 ->first();
         }
 
+        $seasonWatched = auth()->check() && WatchedSeason::where('user_id', auth()->id())
+            ->where('tmdb_series_id', $id)
+            ->where('season_number', $seasonNumber)
+            ->exists();
+
         return view('series.season', [
             'series'        => $series,
             'season'        => $season,
@@ -134,6 +154,7 @@ class SeriesController extends Controller
             'seasonAverage' => $seasonAverage,
             'seasonCount'   => $seasonCount,
             'userReview'    => $userReview,
+            'seasonWatched' => $seasonWatched,
         ]);
     }
 }

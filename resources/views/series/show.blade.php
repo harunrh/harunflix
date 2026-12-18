@@ -78,6 +78,18 @@
                             </ul>
                         </div>
                         @endif
+
+                        <form action="{{ $inWatchlist ? route('series.watchlist.remove', $series['id']) : route('series.watchlist.add', $series['id']) }}" method="POST">
+                            @csrf
+                            @if($inWatchlist)
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-success"><i class="fas fa-check me-1"></i>In Watchlist</button>
+                            @else
+                                <input type="hidden" name="series_name" value="{{ $series['name'] }}">
+                                <input type="hidden" name="poster_path" value="{{ $series['poster_path'] ?? '' }}">
+                                <button type="submit" class="btn btn-outline-primary"><i class="fas fa-bookmark me-1"></i>Add to Watchlist</button>
+                            @endif
+                        </form>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt me-1"></i>Login to Review
@@ -151,8 +163,9 @@
             <div class="list-group list-group-flush">
                 @forelse($seasons as $season)
                     @php $sn = $season['season_number']; @endphp
+                    <div class="list-group-item list-group-item-action d-flex align-items-center gap-2">
                     <a href="{{ route('series.season', ['id' => $series['id'], 'season_number' => $sn]) }}"
-                       class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                       class="d-flex align-items-center gap-3 flex-grow-1 text-reset text-decoration-none" style="min-width:0;">
                         @if(!empty($season['poster_path']))
                         <img src="https://image.tmdb.org/t/p/w92{{ $season['poster_path'] }}"
                              alt="{{ $season['name'] }}"
@@ -177,8 +190,28 @@
                             <i class="fas fa-star"></i> {{ number_format($seasonStats[$sn]->avg_rating, 1) }}
                         </span>
                         @endif
-                        <i class="fas fa-chevron-right text-muted"></i>
                     </a>
+                    @auth
+                    @php $watched = in_array($sn, $watchedSeasons); @endphp
+                    <form action="{{ $watched
+                            ? route('series.season.unwatched', ['id' => $series['id'], 'season_number' => $sn])
+                            : route('series.season.watched', ['id' => $series['id'], 'season_number' => $sn]) }}"
+                          method="POST" class="flex-shrink-0">
+                        @csrf
+                        @if($watched)
+                            @method('DELETE')
+                        @else
+                            <input type="hidden" name="series_name" value="{{ $series['name'] }}">
+                            <input type="hidden" name="poster_path" value="{{ $season['poster_path'] ?? $series['poster_path'] ?? '' }}">
+                            <input type="hidden" name="season_name" value="{{ $season['name'] }}">
+                        @endif
+                        <button type="submit" class="btn btn-sm {{ $watched ? 'btn-success' : 'btn-outline-secondary' }}"
+                                title="{{ $watched ? 'Watched - click to unmark' : 'Mark as watched' }}">
+                            <i class="fas {{ $watched ? 'fa-check' : 'fa-eye' }}"></i>
+                        </button>
+                    </form>
+                    @endauth
+                    </div>
                 @empty
                     <div class="list-group-item text-muted text-center py-4">No season data available.</div>
                 @endforelse

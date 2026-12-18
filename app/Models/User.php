@@ -53,6 +53,16 @@ class User extends Authenticatable
         return $this->hasMany(SeriesReview::class, 'user_id', 'user_id');
     }
 
+    public function seriesWatchlist()
+    {
+        return $this->hasMany(SeriesWatchlist::class, 'user_id', 'user_id');
+    }
+
+    public function watchedSeasons()
+    {
+        return $this->hasMany(WatchedSeason::class, 'user_id', 'user_id');
+    }
+
     public function watchlist()
     {
         return $this->hasMany(Watchlist::class, 'user_id', 'user_id');

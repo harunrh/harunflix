@@ -35,6 +35,13 @@ class ProfileController extends Controller
         $seriesReviews = \App\Models\SeriesReview::where('user_id', $user->user_id)
             ->orderBy('created_at', 'desc')->get();
 
+        // series watchlist, and watched seasons grouped by series
+        $seriesWatchlist = \App\Models\SeriesWatchlist::where('user_id', $user->user_id)
+            ->orderBy('created_at', 'desc')->get();
+        $watchedSeasons = \App\Models\WatchedSeason::where('user_id', $user->user_id)
+            ->orderBy('season_number')->get()
+            ->groupBy('tmdb_series_id');
+
         // any movie the user has reviewed counts as watched even if they
         // didn't explicitly click "mark as watched", so both lists get merged
         $watchedMovieIds = $watchedMovies->pluck('movie_id')->toArray();
@@ -78,7 +85,7 @@ class ProfileController extends Controller
         ];
 
         return view('profile.index', compact(
-            'user', 'reviews', 'seriesReviews', 'watchlist', 'watchedMovies', 'allWatched', 'stats'
+            'user', 'reviews', 'seriesReviews', 'seriesWatchlist', 'watchedSeasons', 'watchlist', 'watchedMovies', 'allWatched', 'stats'
         ));
     }
 

@@ -11,6 +11,7 @@ use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SeriesReviewController;
+use App\Http\Controllers\SeriesListController;
 use App\Http\Controllers\LegacyRedirectController;
 
 // Auth routes
@@ -58,4 +59,14 @@ Route::middleware('auth')->group(function () {
     // Series review create/update/delete
     Route::post('/series-review', [SeriesReviewController::class, 'store'])->name('series-review.store');
     Route::delete('/series-review/{id}', [SeriesReviewController::class, 'destroy'])->name('series-review.destroy');
+
+    // Series watchlist and watched seasons
+    Route::post('/series/{id}/watchlist', [SeriesListController::class, 'addToWatchlist'])
+        ->whereNumber('id')->name('series.watchlist.add');
+    Route::delete('/series/{id}/watchlist', [SeriesListController::class, 'removeFromWatchlist'])
+        ->whereNumber('id')->name('series.watchlist.remove');
+    Route::post('/series/{id}/season/{season_number}/watched', [SeriesListController::class, 'markSeasonWatched'])
+        ->whereNumber('id')->whereNumber('season_number')->name('series.season.watched');
+    Route::delete('/series/{id}/season/{season_number}/watched', [SeriesListController::class, 'unmarkSeasonWatched'])
+        ->whereNumber('id')->whereNumber('season_number')->name('series.season.unwatched');
 });
