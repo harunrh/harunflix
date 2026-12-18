@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Search: ' . e($query) . ' - HarunFlix')
+
 @section('content')
 <div class="content-row">
     <h2 class="h3 mb-4">
@@ -16,7 +18,7 @@
                         <div class="movie-card">
                             <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] ?? '' }}" 
                                  alt="{{ $movie['title'] }}"
-                                 onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                                 onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                             
                             @if(isset($movie['vote_average']))
                             <div class="movie-rating">

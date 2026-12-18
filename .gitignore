@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# local database dumps (contain real user data)
+/database/imports/*.sql

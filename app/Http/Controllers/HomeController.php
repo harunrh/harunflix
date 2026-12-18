@@ -1,5 +1,9 @@
 <?php
 
+// responsible for the home page. fetches top rated, popular and trending movies
+// from the TMDB API, retrieves recent reviews from the database, and collects
+// random movie posters for the animated hero banner background.
+
 namespace App\Http\Controllers;
 
 use App\Services\TmdbService;
@@ -9,6 +13,7 @@ class HomeController extends Controller
 {
     protected $tmdb;
 
+    // TmdbService is injected automatically by Laravel's service container
     public function __construct(TmdbService $tmdb)
     {
         $this->tmdb = $tmdb;
@@ -16,16 +21,16 @@ class HomeController extends Controller
 
     public function index()
     {
-        // Get movies from TMDB
+        // fetch movie data from the TMDB API for the home page sliders
         $topRatedMovies = $this->tmdb->getTopRatedMovies(1);
-        $popularMovies = $this->tmdb->getPopularMovies(1);
+        $popularMovies  = $this->tmdb->getPopularMovies(1);
         $trendingMovies = $this->tmdb->getTrendingMovies('week');
-        $genres = $this->tmdb->getGenres();
-        
-        // Get random posters for hero banner
+        $genres         = $this->tmdb->getGenres();
+
+        // grab 14 random posters to use as the animated hero banner background
         $heroPosters = $this->tmdb->getRandomPosters(14);
 
-        // Get reviews from database (if any)
+        // fetch the 6 most recent reviews from my own database for the activity feed
         $recentReviews = \App\Models\Review::with('user')
             ->orderBy('created_at', 'desc')
             ->limit(6)
@@ -33,11 +38,11 @@ class HomeController extends Controller
 
         return view('home', [
             'topRatedMovies' => $topRatedMovies['results'] ?? [],
-            'popularMovies' => $popularMovies['results'] ?? [],
+            'popularMovies'  => $popularMovies['results'] ?? [],
             'trendingMovies' => $trendingMovies['results'] ?? [],
-            'heroPosters' => $heroPosters,
-            'recentReviews' => $recentReviews,
-            'genres' => $genres
+            'heroPosters'    => $heroPosters,
+            'recentReviews'  => $recentReviews,
+            'genres'         => $genres
         ]);
     }
 }

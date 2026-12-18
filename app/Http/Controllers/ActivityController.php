@@ -1,5 +1,9 @@
 <?php
 
+// responsible for building the public activity feed shown on the /activity page.
+// fetches recent reviews and reactions from the database, merges them into a
+// single chronological feed, and passes it to the activity view.
+
 namespace App\Http\Controllers;
 
 use App\Models\Review;
@@ -10,12 +14,14 @@ class ActivityController extends Controller
 {
     public function index()
     {
-        // Recent reviews
+        // fetch the 50 most recent reviews with their associated user
         $reviews = Review::with('user')
             ->latest()
             ->take(50)
             ->get()
             ->map(function ($review) {
+                // normalise each review into a flat array so it can be
+                // merged with reactions into a single unified feed
                 return [
                     'type'       => 'review',
                     'time'       => $review->created_at,
@@ -28,11 +34,12 @@ class ActivityController extends Controller
                 ];
             });
 
-        // Recent reactions (likes/dislikes)
+        // fetch the 50 most recent likes/dislikes with their user and parent review
         $reactions = ReviewLike::with(['user', 'review'])
             ->latest()
             ->take(50)
             ->get()
+            // skip any reactions where the user or review has been deleted
             ->filter(fn($like) => $like->user && $like->review)
             ->map(function ($like) {
                 return [
@@ -47,7 +54,7 @@ class ActivityController extends Controller
                 ];
             });
 
-        // Merge and sort by time descending
+        // merge both collections and sort by most recent first
         $feed = $reviews->concat($reactions)
             ->sortByDesc('time')
             ->take(40)

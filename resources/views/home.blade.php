@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'HarunFlix - Discover & Share Movie Reviews')
+
 @section('content')
 <!-- Hero Section with Scrolling Movie Banner -->
 <div class="hero-banner">
@@ -80,7 +82,7 @@
                     <div class="movie-card">
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
-                             onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                             onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                         <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>
@@ -113,7 +115,7 @@
                     <div class="movie-card">
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
-                             onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                             onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                         <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>
@@ -146,7 +148,7 @@
                     <div class="movie-card">
                         <img src="https://image.tmdb.org/t/p/w500{{ $movie['poster_path'] }}" 
                              alt="{{ $movie['title'] }}"
-                             onerror="this.src='{{ asset('images/no-poster.jpg') }}'">
+                             onerror="this.onerror=null;this.src='{{ asset('images/no-poster.jpg') }}'">
                         <div class="movie-rating">{{ number_format($movie['vote_average'], 1) }}</div>
                         <div class="card-body">
                             <div class="movie-title">{{ $movie['title'] }}</div>

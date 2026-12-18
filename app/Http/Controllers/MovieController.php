@@ -1,5 +1,9 @@
 <?php
 
+// responsible for all movie-related pages. handles showing a single movie's details
+// (fetched from TMDB combined with Harunflix reviews), the movies index page with
+// category sliders, genre filtering, full search, and the live search dropdown.
+
 namespace App\Http\Controllers;
 
 use App\Services\TmdbService;
@@ -10,27 +14,29 @@ class MovieController extends Controller
 {
     protected $tmdb;
 
+    // TmdbService is injected automatically by Laravels service container
     public function __construct(TmdbService $tmdb)
     {
         $this->tmdb = $tmdb;
     }
 
-    /**
-     * Show movie details
-     */
     public function show($id)
     {
+        // fetch full movie details from TMDB including cast via getMovieDetails
         $movie = $this->tmdb->getMovieDetails($id);
 
         if (!$movie) {
             abort(404, 'Movie not found');
         }
 
+        // load all reviews for this movie along with their reactions
         $reviews = Review::where('movie_id', $id)
             ->with(['user', 'likes', 'dislikes', 'allReactions'])
             ->orderBy('created_at', 'desc')
             ->get();
 
+        // if the user is logged in, fetch their own reactions so we can
+        // highlight which buttons they have already clicked
         $userReactions = [];
         if (auth()->check()) {
             $userReactions = \App\Models\ReviewLike::where('user_id', auth()->id())
@@ -39,20 +45,23 @@ class MovieController extends Controller
                 ->toArray();
         }
 
+        // calculate the HarunFlix community rating from our own database
         $ourAverageRating = $reviews->avg('rating');
-        $ourReviewCount = $reviews->count();
+        $ourReviewCount   = $reviews->count();
 
-        $userReview = null;
+        $userReview  = null;
         $inWatchlist = false;
-        $inWatched = false;
+        $inWatched   = false;
 
         if (auth()->check()) {
             $userId = auth()->id();
 
+            // check if the logged in user has already reviewed this movie
             $userReview = Review::where('movie_id', $id)
                 ->where('user_id', $userId)
                 ->first();
 
+            // check watchlist and watched status to set the correct button state
             $inWatchlist = \App\Models\Watchlist::where('user_id', $userId)
                 ->where('movie_id', $id)
                 ->exists();
@@ -74,9 +83,6 @@ class MovieController extends Controller
         ]);
     }
 
-    /**
-     * Search movies
-     */
     public function search(Request $request)
     {
         $query = $request->input('query');
@@ -85,6 +91,7 @@ class MovieController extends Controller
             return redirect()->route('home');
         }
 
+        // pass the search term to TMDB and display the results
         $results = $this->tmdb->searchMovies($query);
 
         return view('movies.search', [
@@ -94,9 +101,8 @@ class MovieController extends Controller
         ]);
     }
 
-    /**
-     * Live search for movies - returns JSON
-     */
+    // live search returns JSON instead of a full page - used by the
+    // search bar dropdown that updates as the user types
     public function liveSearch(Request $request)
     {
         $query = $request->input('query');
@@ -106,8 +112,9 @@ class MovieController extends Controller
         }
 
         $results = $this->tmdb->searchMovies($query);
-        $movies = array_slice($results['results'] ?? [], 0, 6);
+        $movies  = array_slice($results['results'] ?? [], 0, 6);
 
+        // format into a minimal structure the frontend needs
         $formatted = array_map(function ($movie) {
             return [
                 'id'     => $movie['id'],
@@ -124,12 +131,12 @@ class MovieController extends Controller
         return response()->json($formatted);
     }
 
-        public function byGenre(Request $request, $id)
+    public function byGenre(Request $request, $id)
     {
-        $page = $request->get('page', 1);
+        $page    = $request->get('page', 1);
         $results = $this->tmdb->getMoviesByGenre($id, $page);
-        $genres = $this->tmdb->getGenres();
-        $genre = collect($genres)->firstWhere('id', (int)$id);
+        $genres  = $this->tmdb->getGenres();
+        $genre   = collect($genres)->firstWhere('id', (int)$id);
 
         return view('movies.genre', [
             'movies'      => $results['results'] ?? [],
@@ -138,20 +145,19 @@ class MovieController extends Controller
             'genreId'     => $id,
             'genreName'   => $genre['name'] ?? 'Unknown',
             'genres'      => $genres,
-
         ]);
     }
 
     public function index(Request $request)
     {
         $genreId = $request->get('genre');
-        $page = $request->get('page', 1);
-        $genres = $this->tmdb->getGenres();
+        $page    = $request->get('page', 1);
+        $genres  = $this->tmdb->getGenres();
 
-        // If filtering by genre, show grid view
+        // if a genre filter is selected, switch to a paginated grid view
         if ($genreId) {
-            $results = $this->tmdb->getMoviesByGenre($genreId, $page);
-            $selectedGenre = collect($genres)->firstWhere('id', (int)$genreId);
+            $results           = $this->tmdb->getMoviesByGenre($genreId, $page);
+            $selectedGenre     = collect($genres)->firstWhere('id', (int)$genreId);
             $selectedGenreName = $selectedGenre['name'] ?? 'All Movies';
 
             return view('movies.index', [
@@ -165,12 +171,12 @@ class MovieController extends Controller
             ]);
         }
 
-        // Default: show categorised sections
+        // default view - show category sliders mixing TMDB data and our own database
         $newReleases    = $this->tmdb->getNowPlayingMovies();
         $popularMovies  = $this->tmdb->getPopularMovies(1);
         $trendingMovies = $this->tmdb->getTrendingMovies('week');
 
-        // Top rated by HarunFlix users (min 2 reviews)
+        // top rated by HarunFlix users - from Harunflix reviews table
         $topRatedByUsers = \App\Models\Review::select('movie_id', 'movie_title', 'poster_path')
             ->selectRaw('AVG(rating) as avg_rating, COUNT(*) as review_count')
             ->groupBy('movie_id', 'movie_title', 'poster_path')
@@ -179,7 +185,7 @@ class MovieController extends Controller
             ->limit(15)
             ->get();
 
-        // Most reviewed on HarunFlix
+        // most reviewed - movies with the highest number of reviews on HarunFlix
         $mostReviewed = \App\Models\Review::select('movie_id', 'movie_title', 'poster_path')
             ->selectRaw('COUNT(*) as review_count, AVG(rating) as avg_rating')
             ->groupBy('movie_id', 'movie_title', 'poster_path')
@@ -187,7 +193,7 @@ class MovieController extends Controller
             ->limit(15)
             ->get();
 
-        // Recently rated on HarunFlix
+        // recently rated - latest reviews, deduplicated so each movie appears once
         $recentlyRated = \App\Models\Review::select('movie_id', 'movie_title', 'poster_path', 'rating', 'created_at')
             ->orderByDesc('created_at')
             ->limit(15)
@@ -196,15 +202,15 @@ class MovieController extends Controller
             ->values();
 
         return view('movies.index', [
-            'genreView'      => false,
-            'genres'         => $genres,
-            'selectedGenreId'=> null,
-            'newReleases'    => $newReleases['results'] ?? [],
-            'popularMovies'  => $popularMovies['results'] ?? [],
-            'trendingMovies' => $trendingMovies['results'] ?? [],
-            'topRatedByUsers'=> $topRatedByUsers,
-            'mostReviewed'   => $mostReviewed,
-            'recentlyRated'  => $recentlyRated,
+            'genreView'       => false,
+            'genres'          => $genres,
+            'selectedGenreId' => null,
+            'newReleases'     => $newReleases['results'] ?? [],
+            'popularMovies'   => $popularMovies['results'] ?? [],
+            'trendingMovies'  => $trendingMovies['results'] ?? [],
+            'topRatedByUsers' => $topRatedByUsers,
+            'mostReviewed'    => $mostReviewed,
+            'recentlyRated'   => $recentlyRated,
         ]);
     }
 }
