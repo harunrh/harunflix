@@ -150,7 +150,7 @@
                 @if($reviews->count() > 0)
                 <div class="list-group list-group-flush" id="reviewsList">
                     @foreach($reviews as $review)
-                    <div class="list-group-item p-3">
+                    <div class="list-group-item p-3" id="review-{{ $review->review_id }}">
                         <div class="d-flex">
                             <div class="letter-avatar me-3" style="width: 50px; height: 50px; font-size: 20px;">
                                 {{ strtoupper(substr($review->user->username, 0, 1)) }}
@@ -415,56 +415,6 @@
         // Async review submission
         const reviewForm = document.getElementById('reviewForm');
         if (reviewForm) {
-            reviewForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const submitBtn = document.getElementById('reviewSubmitBtn');
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Submitting...';
-
-                const res = await fetch('{{ route("review.store") }}', {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                    body: new FormData(reviewForm)
-                });
-
-                const data = await res.json();
-
-                if (data.success) {
-                    showToast(data.message, 'success');
-                    bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
-
-                    const noReviewsMsg = document.getElementById('noReviewsMsg');
-                    if (noReviewsMsg) noReviewsMsg.remove();
-
-                    const newReview = `
-                        <div class="list-group-item p-3">
-                            <div class="d-flex">
-                                <div class="letter-avatar me-3" style="width: 50px; height: 50px; font-size: 20px;">
-                                    {{ auth()->check() ? strtoupper(substr(auth()->user()->username, 0, 1)) : '' }}
-                                </div>
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between mb-2 flex-wrap">
-                                        <div>
-                                            <strong>{{ auth()->check() ? auth()->user()->username : '' }}</strong>
-                                            <span class="badge bg-primary ms-2">${parseFloat(data.review.rating).toFixed(1)}/10</span>
-                                            <span class="badge bg-success ms-1">Your Review</span>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <small class="text-muted">Just now</small>
-                                        </div>
-                                    </div>
-                                    <p class="mb-0 text-light">${data.review.review_text ? escapeHtml(data.review.review_text) : 'No written review'}</p>
-                                </div>
-                            </div>
-                        </div>`;
-
-                    let reviewsList = document.getElementById('reviewsList');
-                    if (!reviewsList) {
-                        document.getElementById('reviewsContainer').innerHTML = '<div class="list-group list-group-flush" id="reviewsList"></div>';
-                        reviewsList = document.getElementById('reviewsList');
-                    }
-                    reviewsList.insertAdjacentHTML('afterbegin', newReview);
-
                     const countEl = document.getElementById('harunflixReviewCount');
                     const ratingEl = document.getElementById('harunflixRatingValue');
                     const ratingRow = document.getElementById('harunflixRatingRow');
@@ -474,10 +424,18 @@
                     if (ratingRow) ratingRow.style.display = '';
                     if (countRow) countRow.style.display = '';
 
+                    // swap "Write a Review" for the same buttons a reload would show. The modal
+                    // form keeps what was just submitted, so "Edit Review" opens it prefilled
                     const writeBtn = document.getElementById('writeReviewBtn');
                     if (writeBtn) {
-                        writeBtn.outerHTML = `<button class="btn btn-success" disabled><i class="fas fa-check me-1"></i>You've Reviewed This</button>`;
+                        writeBtn.outerHTML = `
+                            <button class="btn btn-success" disabled><i class="fas fa-check me-1"></i>You've Reviewed This</button>
+                            <button class="btn btn-outline-primary" id="editReviewBtn" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                                <i class="fas fa-edit me-1"></i>Edit Review
+                            </button>`;
                     }
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Update Review';
                 } else {
                     showToast(data.message || 'Something went wrong', 'error');
                     submitBtn.disabled = false;
