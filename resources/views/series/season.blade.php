@@ -193,6 +193,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    // the series page's season picker links here with ?review=1 to open the form
+    document.addEventListener('DOMContentLoaded', () => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('review') === '1') {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('seasonReviewModal')).show();
+            // drop the flag so going "back" here after saving doesn't reopen the form
+            url.searchParams.delete('review');
+            history.replaceState(null, '', url.pathname + url.search + url.hash);
+        }
+    });
+</script>
 @endauth
 
 @endsection

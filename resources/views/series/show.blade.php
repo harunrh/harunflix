@@ -32,12 +32,6 @@
                         @endif
                     </span>
 
-                    @if($overallCount > 0)
-                    <span class="badge bg-primary me-2 mb-1">
-                        <i class="fas fa-star"></i> {{ number_format($overallAverage, 1) }}/10 HarunFlix ({{ $overallCount }} reviews)
-                    </span>
-                    @endif
-
                     <span class="text-light me-3 mb-1">{{ $series['first_air_date'] ?? 'N/A' }}</span>
 
                     @if(isset($series['number_of_seasons']))
@@ -55,12 +49,29 @@
                 </div>
                 @endif
 
-                <!-- Overall review action -->
+                <!-- Reviews are per season: pick one to open its review form -->
                 <div class="d-flex gap-2 flex-wrap">
                     @auth
-                        <button class="btn {{ $userReview ? 'btn-outline-primary' : 'btn-primary' }}" data-bs-toggle="modal" data-bs-target="#seriesReviewModal">
-                            <i class="fas fa-star me-1"></i>{{ $userReview ? 'Edit Your Overall Review' : 'Write an Overall Review' }}
-                        </button>
+                        @if(count($seasons) > 0)
+                        <div class="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-star me-1"></i>Review a Season
+                            </button>
+                            <ul class="dropdown-menu" style="max-height: 320px; overflow-y: auto;">
+                                @foreach($seasons as $season)
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between gap-3"
+                                       href="{{ route('series.season', ['id' => $series['id'], 'season_number' => $season['season_number']]) }}?review=1">
+                                        <span>{{ $season['name'] }}</span>
+                                        @if(in_array($season['season_number'], $userSeasons))
+                                        <span class="badge bg-success">Reviewed</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        @endif
                     @else
                         <a href="{{ route('login') }}" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt me-1"></i>Login to Review
@@ -73,11 +84,11 @@
 </div>
 
 <div class="row">
-    <!-- Overall Reviews -->
+    <!-- Latest Season Reviews -->
     <div class="col-lg-8">
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Overall Series Reviews</h5>
+                <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Latest Season Reviews</h5>
             </div>
             <div class="card-body p-0">
                 @if($reviews->count() > 0)
@@ -92,7 +103,8 @@
                                 <div class="d-flex justify-content-between mb-2 flex-wrap">
                                     <div>
                                         <strong>{{ $review->user->username ?? 'Unknown' }}</strong>
-                                        <span class="badge bg-primary ms-2">{{ number_format($review->rating, 1) }}/10</span>
+                                        <a href="{{ $review->url }}" class="badge bg-secondary ms-2 text-decoration-none">{{ $review->season_label }}</a>
+                                        <span class="badge bg-primary ms-1">{{ number_format($review->rating, 1) }}/10</span>
                                         @if(auth()->check() && auth()->id() === $review->user_id)
                                         <span class="badge bg-success ms-1">Your Review</span>
                                         @endif
@@ -117,7 +129,7 @@
                 @else
                 <div class="text-center py-5">
                     <i class="fas fa-comment-slash fa-3x text-muted mb-3"></i>
-                    <p class="text-muted">No overall reviews yet. Be the first to review this series!</p>
+                    <p class="text-muted">No season reviews yet. Pick a season to be the first to review it!</p>
                 </div>
                 @endif
             </div>
@@ -164,46 +176,5 @@
     </div>
 </div>
 
-<!-- Overall Review Modal -->
-@auth
-<div class="modal fade" id="seriesReviewModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Overall review of {{ $series['name'] }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="{{ route('series-review.store') }}" method="POST">
-                @csrf
-                <input type="hidden" name="tmdb_series_id" value="{{ $series['id'] }}">
-                <input type="hidden" name="series_name" value="{{ $series['name'] }}">
-                <input type="hidden" name="poster_path" value="{{ $series['poster_path'] ?? '' }}">
-                <input type="hidden" name="first_air_year" value="{{ $firstAirYear }}">
-                <input type="hidden" name="season_number" value="0">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="series_rating" class="form-label">Your Rating (0-10):</label>
-                        <div class="rating-input-container">
-                            <input type="number" class="form-control rating-input" id="series_rating" name="rating"
-                                   min="0" max="10" step="0.5" value="{{ $userReview->rating ?? 8.0 }}" required>
-                            <span class="rating-suffix">/10</span>
-                        </div>
-                        <small class="text-muted">Ratings can be from 0 to 10 in steps of 0.5</small>
-                    </div>
-                    <div class="mb-3">
-                        <label for="series_review_text" class="form-label">Your Review:</label>
-                        <textarea class="form-control" id="series_review_text" name="review_text" rows="4"
-                                  placeholder="Write your thoughts about the series...">{{ $userReview->review_text ?? '' }}</textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Review</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-@endauth
 
 @endsection

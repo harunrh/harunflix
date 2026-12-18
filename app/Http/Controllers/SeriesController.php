@@ -1,7 +1,7 @@
 <?php
 
 // responsible for all TV series pages: the series index (category sliders),
-// TV search, a series detail page (overall reviews + seasons list) and a
+// TV search, a series detail page (season scores + latest reviews) and a
 // per-season detail/review page. Series data comes from TMDB /tv endpoints
 // combined with HarunFlix series reviews stored in the series_reviews table.
 // Kept completely separate from movies.
@@ -70,16 +70,6 @@ class SeriesController extends Controller
             abort(404, 'Series not found');
         }
 
-        // overall series reviews (season_number = 0)
-        $reviews = SeriesReview::where('tmdb_series_id', $id)
-            ->where('season_number', 0)
-            ->with('user')
-            ->orderByDesc('created_at')
-            ->get();
-
-        $overallAverage = $reviews->avg('rating');
-        $overallCount   = $reviews->count();
-
         // how many HarunFlix reviews exist per season (keyed by season_number)
         $seasonStats = SeriesReview::where('tmdb_series_id', $id)
             ->selectRaw('season_number, COUNT(*) as cnt, AVG(rating) as avg_rating')
@@ -87,22 +77,24 @@ class SeriesController extends Controller
             ->get()
             ->keyBy('season_number');
 
-        $userReview = null;
-        if (auth()->check()) {
-            $userReview = SeriesReview::where('tmdb_series_id', $id)
-                ->where('season_number', 0)
-                ->where('user_id', auth()->id())
-                ->first();
-        }
+        // latest season reviews for this series, across all seasons
+        $reviews = SeriesReview::where('tmdb_series_id', $id)
+            ->with('user')
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+
+        // seasons the logged in user has already reviewed, so the picker can say so
+        $userSeasons = auth()->check()
+            ? SeriesReview::where('tmdb_series_id', $id)->where('user_id', auth()->id())->pluck('season_number')->all()
+            : [];
 
         return view('series.show', [
             'series'         => $series,
             'seasons'        => $series['seasons'] ?? [],
             'reviews'        => $reviews,
-            'overallAverage' => $overallAverage,
-            'overallCount'   => $overallCount,
             'seasonStats'    => $seasonStats,
-            'userReview'     => $userReview,
+            'userSeasons'    => $userSeasons,
         ]);
     }
 

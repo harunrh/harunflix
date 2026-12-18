@@ -1,7 +1,7 @@
 <?php
 
 // responsible for creating, updating and deleting TV series reviews.
-// one review per user per series per season_number (0 = overall series review).
+// one review per user per series per season (season 0 is TMDB's "Specials").
 // uses standard form POST + redirect back with a flash message.
 
 namespace App\Http\Controllers;
@@ -41,11 +41,7 @@ class SeriesReviewController extends Controller
             ]
         );
 
-        $message = $validated['season_number'] == 0
-            ? 'Series review saved!'
-            : 'Season review saved!';
-
-        return redirect()->back()->with('success', $message);
+        return redirect()->back()->with('success', 'Season review saved!');
     }
 
     public function destroy($id)

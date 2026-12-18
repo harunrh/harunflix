@@ -139,11 +139,6 @@
             <div class="tab-pane fade" id="series" role="tabpanel">
                 @if($seriesReviews->count() > 0)
                     @foreach($seriesReviews as $sr)
-                    @php
-                        $srUrl = $sr->season_number == 0
-                            ? route('series.show', $sr->tmdb_series_id)
-                            : route('series.season', ['id' => $sr->tmdb_series_id, 'season_number' => $sr->season_number]);
-                    @endphp
                     <div class="card mb-3">
                         <div class="card-body">
                             <div class="d-flex gap-3">
@@ -163,10 +158,10 @@
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
                                             <h6 class="mb-1">
-                                                <a href="{{ $srUrl }}" class="text-decoration-none">{{ $sr->series_name }}</a>
+                                                <a href="{{ $sr->url }}" class="text-decoration-none">{{ $sr->series_name }}</a>
                                             </h6>
-                                            <span class="badge {{ $sr->season_number == 0 ? 'bg-info' : 'bg-secondary' }}">
-                                                {{ $sr->season_number == 0 ? 'Overall Series' : ($sr->season_name ?: 'Season ' . $sr->season_number) }}
+                                            <span class="badge bg-secondary">
+                                                {{ $sr->season_label }}
                                             </span>
                                         </div>
                                         <span class="badge bg-primary">{{ number_format($sr->rating, 1) }}/10</span>

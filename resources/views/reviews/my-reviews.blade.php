@@ -110,16 +110,11 @@
     <div class="tab-pane fade" id="series-reviews" role="tabpanel">
         @if($seriesReviews->count() > 0)
             @foreach($seriesReviews as $sr)
-            @php
-                $srUrl = $sr->season_number == 0
-                    ? route('series.show', $sr->tmdb_series_id)
-                    : route('series.season', ['id' => $sr->tmdb_series_id, 'season_number' => $sr->season_number]);
-            @endphp
             <div class="card mb-3">
                 <div class="card-body">
                     <div class="row">
                         <div class="col-auto">
-                            <a href="{{ $srUrl }}">
+                            <a href="{{ $sr->url }}">
                                 <img src="https://image.tmdb.org/t/p/w92{{ $sr->poster_path ?? '' }}"
                                     alt="{{ $sr->series_name }}"
                                     class="rounded shadow-sm"
@@ -132,10 +127,10 @@
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
                                     <h5 class="mb-1">
-                                        <a href="{{ $srUrl }}" class="text-decoration-none">{{ $sr->series_name }}</a>
+                                        <a href="{{ $sr->url }}" class="text-decoration-none">{{ $sr->series_name }}</a>
                                     </h5>
-                                    <span class="badge {{ $sr->season_number == 0 ? 'bg-info' : 'bg-secondary' }}">
-                                        {{ $sr->season_number == 0 ? 'Overall Series' : ($sr->season_name ?: 'Season ' . $sr->season_number) }}
+                                    <span class="badge bg-secondary">
+                                        {{ $sr->season_label }}
                                     </span>
                                 </div>
                                 <span class="badge bg-primary" style="font-size: 0.9rem;">
