@@ -135,7 +135,7 @@
                             <div class="movie-rating">{{ number_format($movie->avg_rating, 1) }}</div>
                             <div class="card-body">
                                 <div class="movie-title">{{ $movie->movie_title }}</div>
-                                <div class="movie-year">{{ $movie->review_count }} reviews</div>
+                                <div class="movie-year">{{ $movie->review_count }} {{ Str::plural('review', $movie->review_count) }}</div>
                             </div>
                         </div>
                     </a>

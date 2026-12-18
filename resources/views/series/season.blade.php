@@ -34,7 +34,7 @@
                 <div class="d-flex align-items-center flex-wrap mb-3">
                     @if($seasonCount > 0)
                     <span class="badge bg-primary me-2 mb-1">
-                        <i class="fas fa-star"></i> {{ number_format($seasonAverage, 1) }}/10 HarunFlix ({{ $seasonCount }} reviews)
+                        <i class="fas fa-star"></i> {{ number_format($seasonAverage, 1) }}/10 HarunFlix ({{ $seasonCount }} {{ Str::plural('review', $seasonCount) }})
                     </span>
                     @endif
 

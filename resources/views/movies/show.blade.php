@@ -30,7 +30,7 @@
                     
                     @if($ourReviewCount > 0)
                     <span class="badge bg-primary me-2 mb-1" id="harunflixRatingBadge">
-                        <i class="fas fa-star"></i> {{ number_format($ourAverageRating, 1) }}/10 HarunFlix ({{ $ourReviewCount }} reviews)
+                        <i class="fas fa-star"></i> {{ number_format($ourAverageRating, 1) }}/10 HarunFlix ({{ $ourReviewCount }} {{ Str::plural('review', $ourReviewCount) }})
                     </span>
                     @else
                     <span class="badge bg-primary me-2 mb-1 d-none" id="harunflixRatingBadge"></span>
