@@ -92,13 +92,16 @@ class MovieController extends Controller
             return redirect()->route('home');
         }
 
-        // pass the search term to TMDB and display the results
-        $results = $this->tmdb->searchMovies($query);
+        // search TMDB for both movies and series; the page shows them in two tabs
+        $movieResults  = $this->tmdb->searchMovies($query);
+        $seriesResults = $this->tmdb->searchTv($query);
 
         return view('movies.search', [
-            'query'        => $query,
-            'movies'       => $results['results'] ?? [],
-            'totalResults' => $results['total_results'] ?? 0
+            'query'       => $query,
+            'movies'      => $movieResults['results'] ?? [],
+            'series'      => $seriesResults['results'] ?? [],
+            'movieTotal'  => $movieResults['total_results'] ?? 0,
+            'seriesTotal' => $seriesResults['total_results'] ?? 0,
         ]);
     }
 
@@ -112,22 +115,39 @@ class MovieController extends Controller
             return response()->json([]);
         }
 
-        $results = $this->tmdb->searchMovies($query);
-        $movies  = array_slice($results['results'] ?? [], 0, 6);
+        $movies = collect($this->tmdb->searchMovies($query)['results'] ?? [])->take(5)
+            ->map(fn ($movie) => [
+                'type'       => 'movie',
+                'title'      => $movie['title'],
+                'date'       => $movie['release_date'] ?? '',
+                'poster'     => $movie['poster_path'] ?? null,
+                'item'       => $movie,
+                'url'        => route('movie.show', $movie['id']),
+            ]);
 
-        // format into a minimal structure the frontend needs
-        $formatted = array_map(function ($movie) {
-            return [
-                'id'     => $movie['id'],
-                'title'  => $movie['title'],
-                'year'   => isset($movie['release_date']) ? substr($movie['release_date'], 0, 4) : 'N/A',
-                'poster' => $movie['poster_path']
-                    ? 'https://image.tmdb.org/t/p/w92' . $movie['poster_path']
-                    : null,
-                'rating' => TmdbRating::format($movie),
-                'url'    => route('movie.show', $movie['id'])
-            ];
-        }, $movies);
+        $series = collect($this->tmdb->searchTv($query)['results'] ?? [])->take(5)
+            ->map(fn ($show) => [
+                'type'       => 'series',
+                'title'      => $show['name'],
+                'date'       => $show['first_air_date'] ?? '',
+                'poster'     => $show['poster_path'] ?? null,
+                'item'       => $show,
+                'url'        => route('series.show', $show['id']),
+            ]);
+
+        // mix movies and series, most popular first, so the best match leads
+        $formatted = $movies->concat($series)
+            ->sortByDesc(fn ($r) => $r['item']['popularity'] ?? 0)
+            ->take(8)
+            ->map(fn ($r) => [
+                'type'   => $r['type'],
+                'title'  => $r['title'],
+                'year'   => $r['date'] ? substr($r['date'], 0, 4) : 'N/A',
+                'poster' => $r['poster'] ? 'https://image.tmdb.org/t/p/w92' . $r['poster'] : null,
+                'rating' => TmdbRating::format($r['item']),
+                'url'    => $r['url'],
+            ])
+            ->values();
 
         return response()->json($formatted);
     }

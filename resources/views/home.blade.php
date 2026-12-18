@@ -50,7 +50,7 @@
                                     class="form-control" 
                                     name="query" 
                                     id="live-search-input"
-                                    placeholder="Search movies..." 
+                                    placeholder="Search movies and series..." 
                                     autocomplete="off"
                                     required>
                                 <button class="btn btn-primary" type="submit">
@@ -298,6 +298,7 @@
         const searchInput = document.getElementById('live-search-input');
         const resultsBox = document.getElementById('live-search-results');
         let searchTimeout = null;
+        const noPoster = '{{ asset('images/no-poster.jpg') }}';
 
         searchInput.addEventListener('input', () => {
             const query = searchInput.value.trim();
@@ -310,17 +311,28 @@
             searchTimeout = setTimeout(() => {
                 fetch(`/search/live?query=${encodeURIComponent(query)}`)
                     .then(res => res.json())
-                    .then(movies => {
-                        if (movies.length === 0) {
+                    .then(results => {
+                        if (results.length === 0) {
                             resultsBox.style.display = 'none';
                             return;
                         }
-                        resultsBox.innerHTML = movies.map(movie => `
-                            <a href="${movie.url}" class="live-search-item">
-                                <img src="${movie.poster ?? 'https://via.placeholder.com/40x60?text=N/A'}" alt="${movie.title}">
+                        // titles come from TMDB, so escape them before using innerHTML
+                        const esc = (str) => {
+                            const div = document.createElement('div');
+                            div.textContent = str ?? '';
+                            return div.innerHTML;
+                        };
+                        resultsBox.innerHTML = results.map(item => `
+                            <a href="${esc(item.url)}" class="live-search-item">
+                                <img src="${esc(item.poster ?? noPoster)}" alt="${esc(item.title)}">
                                 <div class="live-search-info">
-                                    <div class="live-search-title">${movie.title}</div>
-                                    <div class="live-search-meta">${movie.year} &bull; ⭐ ${movie.rating}</div>
+                                    <div class="live-search-title">${esc(item.title)}</div>
+                                    <div class="live-search-meta">
+                                        <span class="badge ${item.type === 'series' ? 'bg-info text-dark' : 'bg-secondary'} me-1">
+                                            <i class="fas ${item.type === 'series' ? 'fa-tv' : 'fa-film'} me-1"></i>${item.type === 'series' ? 'Series' : 'Movie'}
+                                        </span>
+                                        ${esc(item.year)} &bull; ⭐ ${esc(item.rating)}
+                                    </div>
                                 </div>
                             </a>
                         `).join('');
