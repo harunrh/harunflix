@@ -30,7 +30,7 @@ class ImportOldReviews extends Command
     protected $signature = 'harunflix:import-old-reviews
         {--user= : Existing Laravel user_id that will own every imported review}
         {--create-owner : Recreate/reuse the original "harunr" account from the SQL dump and assign the reviews to it}
-        {--file= : Path to the old .sql dump (defaults to the file in database/imports/)}
+        {--file= : Path to the old .sql dump (defaults to OLD_REVIEWS_DUMP, then the first .sql in database/imports/)}
         {--dry-run : Parse and report only; write nothing to the database}';
 
     protected $description = 'Import old Harunflix movie reviews/ratings from an SQL dump into the Laravel reviews table (safe, idempotent).';
@@ -206,9 +206,14 @@ class ImportOldReviews extends Command
         if ($file) {
             return is_file($file) ? $file : null;
         }
-        $default = database_path('imports/u771031651_movie_reviews.sql');
-        if (is_file($default)) {
-            return $default;
+        // the dump's filename comes from OLD_REVIEWS_DUMP in .env (relative to
+        // database/imports/, or an absolute path), so no database name lives in code
+        $default = config('services.old_reviews.dump');
+        if ($default) {
+            $path = is_file($default) ? $default : database_path('imports/' . $default);
+            if (is_file($path)) {
+                return $path;
+            }
         }
         $matches = glob(database_path('imports/*.sql'));
         return $matches[0] ?? null;

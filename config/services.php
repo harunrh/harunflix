@@ -40,4 +40,9 @@ return [
         'base_url' => env('TMDB_API_URL'),
         'image_base_url' => env('TMDB_IMAGE_BASE_URL'),
     ],
+
+    // SQL dump read by `php artisan harunflix:import-old-reviews`
+    'old_reviews' => [
+        'dump' => env('OLD_REVIEWS_DUMP'),
+    ],
 ];
