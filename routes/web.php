@@ -11,6 +11,7 @@ use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SeriesReviewController;
+use App\Http\Controllers\LegacyRedirectController;
 
 // Auth routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -36,6 +37,10 @@ Route::get('/series/search', [SeriesController::class, 'search'])->name('series.
 Route::get('/series/{id}', [SeriesController::class, 'show'])->whereNumber('id')->name('series.show');
 Route::get('/series/{id}/season/{season_number}', [SeriesController::class, 'season'])
     ->whereNumber('id')->whereNumber('season_number')->name('series.season');
+
+// Old plain PHP site links that need a user lookup (the rest are in public/.htaccess)
+Route::get('/profile.php', [LegacyRedirectController::class, 'profile']);
+Route::get('/watchlist.php', [LegacyRedirectController::class, 'profile']);
 
 // Protected routes
 Route::middleware('auth')->group(function () {

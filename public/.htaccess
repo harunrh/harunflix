@@ -5,6 +5,33 @@
 
     RewriteEngine On
 
+    # Force HTTPS (also honours the proxy header in case TLS ends before Apache/LiteSpeed)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 301 redirects for links from the old plain PHP site.
+    # review.php?id=X used the TMDB movie id, so it maps straight to /movie/X
+    RewriteCond %{QUERY_STRING} (^|&)id=([0-9]+)
+    RewriteRule ^review\.php$ /movie/%2? [L,R=301]
+    RewriteRule ^review\.php$ /movies? [L,R=301]
+    RewriteRule ^search_results\.php$ /search [L,R=301]
+    RewriteRule ^search\.php$ /search [L,R=301]
+    # only when the browser asked for index.php itself, not Laravel's internal
+    # rewrite to the front controller below (that would loop)
+    RewriteCond %{THE_REQUEST} \s/index\.php[\s?]
+    RewriteRule ^index\.php$ /? [L,R=301]
+    RewriteRule ^movies\.php$ /movies? [L,R=301]
+    RewriteRule ^activity\.php$ /activity? [L,R=301]
+    RewriteRule ^users\.php$ /users? [L,R=301]
+    RewriteRule ^login\.php$ /login? [L,R=301]
+    RewriteRule ^register\.php$ /register? [L,R=301]
+    RewriteRule ^logout\.php$ /? [L,R=301]
+    RewriteRule ^my_reviews\.php$ /my-reviews? [L,R=301]
+    RewriteRule ^edit_profile\.php$ /profile? [L,R=301]
+    # profile.php?id=X and watchlist.php?id=X use the old user id, which needs a
+    # database lookup to find the username, so Laravel handles those (routes/web.php)
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
