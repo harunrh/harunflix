@@ -58,31 +58,50 @@
   font-weight: normal;
   padding: 4px 8px;
 }
-/* "Review a Season" picker on the series page */
-.season-picker {
+/* Site dropdown menus: the "Review a Season" picker and the navbar account menu */
+.hf-menu {
   background-color: var(--dark-card);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 6px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
   padding: 6px 0;
-  min-width: 220px;
-  max-height: 320px;
-  overflow-y: auto;
 }
 
-.season-picker .dropdown-item {
+.hf-menu .dropdown-item {
   color: var(--light-text);
   padding: 8px 16px;
   align-items: center;
 }
 
-.season-picker .dropdown-item:hover,
-.season-picker .dropdown-item:focus {
+.hf-menu .dropdown-item:hover,
+.hf-menu .dropdown-item:focus,
+.hf-menu .dropdown-item:active {
   background-color: var(--primary-color);
   color: #fff;
 }
 
-/* the series header holds the season picker, whose menu must not be clipped */
+.hf-menu .dropdown-divider {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+/* the season picker scrolls inside itself; its max-height is set to the space
+   available each time it opens (series/show.blade.php) */
+.season-picker {
+  min-width: 220px;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The series header holds the season picker. It must not clip the menu, and it
+   sits above the cards below it so they can't paint over the open menu. It also
+   skips the card hover zoom, whose transform would put it back underneath them. */
 .card.series-header {
   overflow: visible;
+  position: relative;
+  z-index: 10;
+}
+
+.card.series-header:hover {
+  transform: none;
 }

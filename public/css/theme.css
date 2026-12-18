@@ -172,18 +172,23 @@ body.light-theme .nav-tabs .nav-link.active {
   background-color: white;
   border-color: #dee2e6;
 }
-body.light-theme .season-picker {
+body.light-theme .hf-menu {
   background-color: #fff;
   border-color: rgba(0, 0, 0, 0.1);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
-body.light-theme .season-picker .dropdown-item {
+body.light-theme .hf-menu .dropdown-item {
   color: #333;
 }
 
-body.light-theme .season-picker .dropdown-item:hover,
-body.light-theme .season-picker .dropdown-item:focus {
+body.light-theme .hf-menu .dropdown-item:hover,
+body.light-theme .hf-menu .dropdown-item:focus,
+body.light-theme .hf-menu .dropdown-item:active {
   background-color: var(--primary-color);
   color: #fff;
+}
+
+body.light-theme .hf-menu .dropdown-divider {
+  border-top-color: rgba(0, 0, 0, 0.1);
 }

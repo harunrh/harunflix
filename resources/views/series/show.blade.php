@@ -60,10 +60,10 @@
                     @auth
                         @if(count($seasons) > 0)
                         <div class="dropdown">
-                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <button class="btn btn-primary dropdown-toggle" type="button" id="seasonPickerBtn" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-star me-1"></i>Review a Season
                             </button>
-                            <ul class="dropdown-menu season-picker">
+                            <ul class="dropdown-menu hf-menu season-picker" id="seasonPicker">
                                 @foreach($seasons as $season)
                                 <li>
                                     <a class="dropdown-item d-flex justify-content-between gap-3"
@@ -220,5 +220,60 @@
     </div>
 </div>
 
+@auth
+<script>
+    // Keep the "Review a Season" menu fully on screen at any window size. Each time it
+    // opens, it gets as tall as the space allows: below the button if the whole list
+    // fits there, otherwise on whichever side has more room (Popper then flips it up
+    // if that's the side), scrolling inside if the list is still longer.
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('seasonPickerBtn');
+        const menu = document.getElementById('seasonPicker');
+        if (!btn || !menu) return;
+
+        const gap = 8;
+        // the fixed navbar at the top and, on phones, the fixed bottom nav bar
+        const topEdge = () => {
+            const nav = document.querySelector('.navbar');
+            return nav && getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().bottom : 0;
+        };
+        const bottomEdge = () => {
+            const bar = document.querySelector('.mobile-bottom-nav');
+            return bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : window.innerHeight;
+        };
+        const padding = () => ({ top: topEdge() + gap, bottom: window.innerHeight - bottomEdge() + gap });
+
+        const dropdown = bootstrap.Dropdown.getOrCreateInstance(btn, {
+            popperConfig: (config) => ({
+                ...config,
+                modifiers: [
+                    ...config.modifiers,
+                    { name: 'flip', options: { padding: padding(), fallbackPlacements: ['top-start', 'bottom-start'] } },
+                    { name: 'preventOverflow', options: { padding: padding() } },
+                ],
+            }),
+        });
+
+        const fit = () => {
+            if (!menu.classList.contains('show')) return;
+            const r = btn.getBoundingClientRect();
+            const below = bottomEdge() - r.bottom - gap * 2;
+            const above = r.top - topEdge() - gap * 2;
+
+            menu.style.maxHeight = '';
+            // full list height including the menu's border, capped so long lists scroll
+            const natural = Math.min(menu.scrollHeight + menu.offsetHeight - menu.clientHeight, 360);
+            const room = natural <= below ? below : Math.max(below, above);
+            menu.style.maxHeight = Math.max(120, Math.min(natural, room)) + 'px';
+            dropdown.update();
+        };
+
+        // refit when it opens, and if the page scrolls or the window resizes while open
+        btn.addEventListener('shown.bs.dropdown', fit);
+        window.addEventListener('scroll', fit, { passive: true });
+        window.addEventListener('resize', fit);
+    });
+</script>
+@endauth
 
 @endsection
