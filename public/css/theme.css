@@ -93,8 +93,10 @@ body.light-theme .activity-review-card p {
   color: #333 !important;
 }
 
+/* Secondary grey text: about 5.6:1 on the off-white page (Bootstrap's #6c757d
+   was 4.3:1), and still above 4.5:1 where phones fade it to 90% opacity */
 body.light-theme .text-muted {
-  color: #6c757d !important;
+  color: #5c636a !important;
 }
 
 body.light-theme .stat-label {
